@@ -64,6 +64,7 @@
 - Protect the main branch.
 - Work on developer-specific branches.
 - Hayrunisa branch: dev/hayrunisa
+- Osman branch: dev/osman
 - Check git status before and after every task.
 - Review git diff before committing.
 - Stage only relevant files.
