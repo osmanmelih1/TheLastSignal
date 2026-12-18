@@ -4,20 +4,20 @@ using UnityEngine.UI;
 
 namespace TheLastSignal.AI
 {
-    /// <summary>Sandbox-only world-space label that shows a Runner's current state for testing.</summary>
-    [DisallowMultipleComponent, RequireComponent(typeof(RunnerBrain))]
+    /// <summary>Sandbox-only world-space label that shows an NPC's current state for testing.</summary>
+    [DisallowMultipleComponent, RequireComponent(typeof(NpcBrain))]
     public sealed class NpcDebugLabel : MonoBehaviour
     {
         [SerializeField, Min(0f)] private float height = 2.6f;
 
         private const float PixelsPerMeter = 100f;
-        private RunnerBrain brain;
+        private NpcBrain brain;
         private GameObject labelRoot;
         private Text label;
 
         private void Awake()
         {
-            brain = GetComponent<RunnerBrain>();
+            brain = GetComponent<NpcBrain>();
             labelRoot = new GameObject($"StateLabel_{name}", typeof(RectTransform));
             var canvas = labelRoot.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
@@ -49,7 +49,7 @@ namespace TheLastSignal.AI
                 Destroy(labelRoot);
         }
 
-        private void HandleStateChanged(RunnerState previous, RunnerState next)
+        private void HandleStateChanged(NpcState previous, NpcState next)
         {
             if (label)
                 label.text = next.ToString().ToUpperInvariant();

@@ -4,7 +4,7 @@ namespace TheLastSignal.Config
 {
     /// <summary>Tunable NPC movement, perception and attack values shared by every instance of a type.</summary>
     [CreateAssetMenu(menuName = "The Last Signal/NPC")]
-    public sealed class NpcConfig : ScriptableObject
+    public class NpcConfig : ScriptableObject
     {
         [Header("Movement (m/s)")]
         [SerializeField, Min(0.1f)] private float patrolSpeed = 2f;
@@ -36,7 +36,7 @@ namespace TheLastSignal.Config
         [SerializeField, Min(0.05f)] private float attackCooldown = 1.2f;
 
         [Header("Losing the target")]
-        [Tooltip("Time out of sight before a chase turns into a search.")]
+        [Tooltip("Time without sight, or for hearing-led NPCs without an accepted sound, before a chase turns into a search.")]
         [SerializeField, Min(0f)] private float loseSightDelay = 0.5f;
         [SerializeField, Min(0f)] private float investigateWaitTime = 3f;
         [SerializeField, Min(0f)] private float searchDuration = 6f;
