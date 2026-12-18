@@ -30,3 +30,40 @@ TASK-P01 / CORE 04 (2026-12-18, Osman, dev/osman, base ada2c93) — Codex implem
 Core player controller exists; remaining production gameplay has not started. Asset selection/import incomplete. Real LFS binary and complex dependency transfers, final builds, performance and rubric acceptance remain unverified. Automatic GEMINI.md discovery and unattended automation unverified. Next: TASK-S06 and TASK-S09 alongside independent preparation.
 
 Update after each task: date, owner, branch/commit, completed work, evidence, blockers, next task. Do not overwrite Hayrunisa's independent setup report.
+
+## TASK-P02 / CORE 05–07 — 2026-12-18
+
+Osman owns the task and approved scope and testing on dev/osman, clean base `996ce8f`. Codex authored the implementation, Unity integration and checks below. Student review, physical input and independent replication remain pending. No commit. Rollback point is the base above. Isolate this task's diff, revert only its three modified Unity files and task notes, and remove only its newly introduced files with their matching metadata after approval.
+
+Under `Assets/_Game`, Codex added Combat (Health, IDamageable, Weapon, SandboxTarget), Player (Inventory, PlayerAim, PlayerActions), Interaction (IInteractable, Interactor, Pickup) and Config (WeaponConfig, PickupConfig) scripts. PlayerCamera gates input before PlayerActions. PlayerMotor and input bindings are unchanged. Player.prefab uses a single ammo pool and camera-centre targeting with a second line of sight from CameraTarget. GameplaySandbox adds Target_Clear, Target_BehindWall and three trigger prefabs from Prefabs/Interactables. Config assets are CoreWeapon, Ammo, HealthKit and Fuse.
+
+### AI-REPORTED evidence
+
+Unity 6000.3.30f1 Windows Editor, GameplaySandbox. Local MCP `refresh_unity`, `manage_editor` play/stop, in-memory `execute_code` assertions and virtual Input System mouse/keyboard, `read_console`. The observations below are the evidence record. No persistent test runner or standalone build. Some checks repositioned colliders during play only. A first wall probe hit Player and skipped firing. The corrected run used PlayerAim and checked each shot separately. The final pass used the saved placement.
+
+| Check | Observed |
+|---|---|
+| I01, REV-P02 PASS | Escape and reacquire plus hold left 12 rounds. Four subsequent clicks gave 75, 50, 25, 0 HP, 8 rounds and one target deactivation. Immediate second shot rejected, firing after 0.30 s accepted. Test_Wall and player-side cover blocked damage. Empty pool stayed at 0. |
+| I02 partial | Short E ignored, held E granted 8 rounds once. Kit retained at full HP, H healed 90 to 100 and 50 to 85. Ammo and kit caps 60 and 3. Duplicate fuse rejected. Bottle pickup NOT RUN. |
+| I03 partial | Interactor accepted pickups at 2 m forward, refused at 4 m and behind camera-side or player-side cover. All three saved placements reachable from spawn. Bottle throw/impact, door and generator prerequisites NOT RUN. These systems are outside this slice. |
+| I04 PASS | Damage and healing emitted 40, 45, 100, 0 from 50 HP. Repeat lethal damage and healing after death rejected, one death event. Dead player could not shoot, interact or use kits. |
+| P01 PASS | Walk 3.5 m/s, run 6 m/s, release to zero, jump about 1.20 m and land on flat ground and the 15° ramp. Existing BUG-P02 edge case NOT RUN. |
+| P02 PASS for tested geometry | Mouse orbit by wall, corner and 2 m opening. No blocked camera-to-target segments over 637, 672 and 967 frames respectively, yaw error below 0.001°, camera returned to 4 m. No production door tested. P03 NOT RUN pending GameSession. |
+
+Script compilation succeeded. A pre-existing MCP WebSocket warning recurred on reload. Final Console had zero errors and warnings. The cleanup helper initially looked up an inactive target. Both synthetic devices were verified and removed by ID. Play Mode off, scene saved and clean. Inspected `git status --short --branch --untracked-files=all`, `git diff --stat` and `git diff --check`. Unity's empty serialized name fields have trailing spaces. Preserve generated YAML. Next, student review and physical retest, then TASK-N01. Retain outstanding shared test cases for later integration.
+
+## TASK-P02 / CORE 07.2 Gameplay Test HUD — 2026-12-18
+
+Osman approved scope, MCP scene edits, Play Mode and regression tests on dev/osman (uncommitted, on top of CORE 05–07). Claude Code authored. Temporary sandbox HUD only, not TASK-U01.
+
+Added `UI/SandboxHud`, `UI/WorldHealthBar`, `UI/HudFactory` (code-built uGUI, legacy built-in font, no TMP import) and `Combat/DamageZone`. `SandboxTarget` now flashes on hit, disables colliders, topples and then deactivates. `Weapon.OnHit(lethal)`, `Inventory.QuestItemCount` and `Inventory.OnQuestItemAdded` added. GameplaySandbox: `SandboxHUD`, `Test_DamageZone` at (3,0,-5) (10 dmg/s, floor 20 HP) and WorldHealthBar on both targets.
+
+AI-REPORTED (MCP execute_code, EditorApplication.Step, virtual keyboard with Game View focused): Target_BehindWall blocked by Test_Wall from the front, from behind 75/50/25/0 with hitmarker (red on kill), bar "DESTROYED", collider off, deactivated. Zone ticked 90→50 while inside, stopped on walking out and after teleport (fix: per-tick overlap check). Held E: hold bar 0→1, kit picked up, notification. H healed 40→75 once per press, no effect with 0 kits. Fixed initial-snapshot order bug (Health.Awake may run after sibling OnEnable). Console 0 errors/warnings. Physical mouse/keyboard retest NOT RUN.
+
+## TASK-P02 / CORE 05–07.3 checkpoint — 2026-12-19
+
+Osman, dev/osman, base `996ce8f`, uncommitted. TEAM-REPORTED (Osman, physical mouse and keyboard, Unity Editor, GameplaySandbox): 8/8 manual checks PASS: target damage and death, wall blocks shots, kill target from behind, ammo pickup, health kit pickup, damage zone, H heal and quest item (fuse) pickup.
+
+Checkpoint inspection by Claude Code (read-only): Unity Console 0 errors and 0 warnings, GameplaySandbox active and not dirty. Local AI configuration (`.codex/`, `.claude/settings.local.json`) is ignored and excluded. `git diff --check` reports only Unity-generated empty `m_Name:` trailing spaces, preserved.
+
+TASK-P02 basic mechanics recorded as DONE. Open integration tests retained: bottle pickup/throw and impact sound (TEST-I02, TEST-I03), door and generator prerequisites (TEST-I03), TEST-P03 pending GameSession, REV-P02 pause integration with TASK-G01. Next: commit approval, then TASK-N01.

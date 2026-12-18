@@ -9,7 +9,7 @@ Owners are primary. Dependencies apply to integration and acceptance. Start inde
 | TASK-S04 | Both | Approve docs and rubric | TASK-S01 | TEST-D01, TEST-D02 (rubric mapping and synchronized instructions) | IN PROGRESS / STUDENT-CONFIRMED decisions |
 | TASK-S05 | Hayrunisa | Asset shortlist/registry | TASK-S04 | TEST-AS01 | TODO |
 | TASK-P01 | Osman | Player input/movement/camera | TASK-S04, TASK-S09 | TEST-P01, TEST-P02 | DONE (CORE 04) / AI-REPORTED + TEAM-REPORTED; TEST-P02 corridor subcases PENDING EVIDENCE; BUG-P02 deferred |
-| TASK-P02 | Osman | Health/weapon/inventory/interaction | TASK-P01 | TEST-I01, TEST-I02, TEST-I03, TEST-I04 | TODO |
+| TASK-P02 | Osman | Health/weapon/inventory/interaction | TASK-P01 | TEST-I01, TEST-I02, TEST-I03, TEST-I04 | DONE (CORE 05–07.3 basic mechanics) / AI-REPORTED + TEAM-REPORTED (Osman 8/8 manual). Open integration: bottle pickup/throw (I02, I03), door/generator prerequisites (I03). See PROGRESS.md |
 | TASK-N01 | Osman | Sound bus and Runner | TASK-P02 | TEST-AI01, TEST-AI02, TEST-AI03, TEST-AI06, TEST-AI07 (Runner subcases) | TODO |
 | TASK-N02 | Osman | Listener and distinct hearing | TASK-N01 | TEST-AI04, TEST-AI05, TEST-AI06, TEST-AI07 (both NPCs) | TODO |
 | TASK-L01 | Hayrunisa | City/hospital modular greybox | TASK-S04 | TEST-L01 (city and hospital) | TODO |
@@ -39,7 +39,7 @@ Count the binary result once under TASK-S02. Complex transfers require their own
 |---|---|---|---|
 | BUG-P02 | LOW (deferred) | Held W keeps the player on a ramp edge; falls on release. Root cause unverified. Hypothesis: `climbing` check (PlayerMotor.cs:76) fires while walking uphill along a sloped edge (velocity.y > 0, edge normal tilted downhill). Verify with per-frame logs of supported/climbing/edgeNormal/velocity.y | Retest before TASK-R01; fix with TASK-L02 ramps |
 | REV-P01 | MEDIUM | Ground stick 2 m/s loses contact on descents steeper than ~18° sprinting / ~30° walking; jump input may drop | Before TASK-L02 level slopes |
-| REV-P02 | MEDIUM | Left click recaptures cursor and Escape releases it; will collide with fire and pause input | TASK-P02, TASK-G01 |
+| REV-P02 | MEDIUM | Recapture click and hold blocked from firing, AI-REPORTED PASS; firing TEAM-REPORTED PASS with physical mouse. Escape still releases the cursor | TASK-G01 pause integration pending |
 | REV-P03 | LOW | Ground probes use DefaultRaycastLayers; self-ignore relies on initial overlap; enemies could count as support. Add LayerMask with Player/Enemy layers | TASK-N01 |
 | REV-P04 | LOW | No read-only movement state (grounded, planar speed) for animation/footsteps | TASK-V01, TASK-N01 |
 | REV-P05 | LOW | No teleport/reset API (disable CC, set position, clear velocities) for restart/checkpoints | TASK-G01 (TEST-P03) |

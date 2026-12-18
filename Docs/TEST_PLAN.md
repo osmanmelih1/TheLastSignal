@@ -3,6 +3,7 @@ Use VERIFIED for direct inspection, TEAM-REPORTED for historical results and STU
 
 Local branch and tree inspection (TEST-S03) VERIFIED. TEST-S02, TEST-S04 and TEST-S05 have TEAM-REPORTED historical outcomes only. TEST-D01 and TEST-D02 pending review. Other checks remain unverified.
 CORE 04 (2026-12-18, base ada2c93, GameplaySandbox): TEST-P01 — AI-REPORTED PASS (Codex, 28/28 automated behavior tests, not independently re-run) and TEAM-REPORTED PASS (Osman, manual keyboard/mouse); 15° slope only, BUG-P02 deferred. TEST-P02 — camera collision configured and inspected (VERIFIED by review); wall/corner/narrow-corridor runs PENDING EVIDENCE. TEST-P03 — NOT RUN, open until GameSession pause/restart exists. No production acceptance inferred from setup.
+CORE 05–07.3 (2026-12-19, base 996ce8f, uncommitted, GameplaySandbox): TEAM-REPORTED PASS (Osman, physical keyboard/mouse, 8/8): target damage/death, wall block, kill from behind, ammo, health kit, damage zone, H heal, quest item. AI-REPORTED results in PROGRESS.md. TEST-I01 and TEST-I04 PASS for sandbox scope. TEST-I02 partial (bottle NOT RUN). TEST-I03 partial (bottle throw/impact, door and generator NOT RUN, pending integration). No standalone build tested.
 Test on both Windows laptops with exact editor version and final standalone build. Store date, tester, commit, scene, steps, expected/actual, pass/fail/not run and evidence path. Severity: blocker (cannot build/finish), major (core functionality broken), minor (polish). No invented results.
 
 | ID | Steps | Expected |

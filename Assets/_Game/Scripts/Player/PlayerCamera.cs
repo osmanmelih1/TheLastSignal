@@ -22,6 +22,9 @@ namespace TheLastSignal.Player
         private bool inputEnabled = true;
         private bool cursorReleased;
 
+        public Transform CameraTarget => cameraTarget;
+        public bool GameplayInputReady { get; private set; }
+
         private void OnValidate()
         {
             maxPitch = Mathf.Max(minPitch, maxPitch);
@@ -56,10 +59,15 @@ namespace TheLastSignal.Player
         private bool CanLook => inputEnabled && Time.timeScale > 0f && Application.isFocused;
 
         private void OnEnable() => SetCursorLocked(CanLook && !cursorReleased);
-        private void OnDisable() => SetCursorLocked(false);
+        private void OnDisable()
+        {
+            GameplayInputReady = false;
+            SetCursorLocked(false);
+        }
 
         private void Update()
         {
+            GameplayInputReady = false;
             if (!cameraTarget)
             {
                 enabled = false;
@@ -72,18 +80,21 @@ namespace TheLastSignal.Player
                 return;
             }
 
+            bool wasReleased = cursorReleased;
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                 cursorReleased = true;
             else if (Mouse.current?.leftButton.wasPressedThisFrame == true)
                 cursorReleased = false;
 
-            if (cursorReleased || Cursor.lockState != CursorLockMode.Locked)
+            if (wasReleased || cursorReleased || Cursor.lockState != CursorLockMode.Locked)
             {
                 // Discard the pointer delta from the frame that recaptures the cursor.
                 SetCursorLocked(!cursorReleased);
                 return;
             }
 
+            // Only accept gameplay presses on frames that began with control of the cursor.
+            GameplayInputReady = true;
             Vector2 input = look.ReadValue<Vector2>();
             // Pointer delta is already accumulated for this frame. A stick supplies a rate.
             float scale = look.activeControl?.device is Pointer

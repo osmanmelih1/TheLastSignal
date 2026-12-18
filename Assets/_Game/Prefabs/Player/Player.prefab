@@ -133,6 +133,12 @@ GameObject:
   - component: {fileID: 805330005886936557}
   - component: {fileID: 1570406074631398878}
   - component: {fileID: 4904760370610963760}
+  - component: {fileID: 971470868647986234}
+  - component: {fileID: 5085413869217343682}
+  - component: {fileID: 4466235521330611354}
+  - component: {fileID: 8813245553047657169}
+  - component: {fileID: 3180294732909833343}
+  - component: {fileID: 2405157743336711190}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -220,3 +226,85 @@ MonoBehaviour:
   stickSensitivity: 180
   minPitch: -35
   maxPitch: 65
+--- !u!114 &971470868647986234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5641540773666325515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb4422ad430810a42b221230e607fd6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Combat.Health
+  maxHealth: 100
+--- !u!114 &5085413869217343682
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5641540773666325515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2af70a667bfc1fa4ca9edc8830c17c32, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Player.Inventory
+  startingAmmo: 12
+  ammoCapacity: 60
+  kitCapacity: 3
+  healingPerKit: 35
+--- !u!114 &4466235521330611354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5641540773666325515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83fcfa2e97792cd4b979e806f258f90a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Player.PlayerAim
+--- !u!114 &8813245553047657169
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5641540773666325515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff5173a8997b2af49a53151a78f5a234, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Combat.Weapon
+  config: {fileID: 11400000, guid: c3ad21caf34b37a4b81e0474f7e6449d, type: 2}
+--- !u!114 &3180294732909833343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5641540773666325515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0e39a86cdc4d914784ffca079b1d58e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Interaction.Interactor
+  range: 3
+  interactionMask:
+    serializedVersion: 2
+    m_Bits: 4294967291
+--- !u!114 &2405157743336711190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5641540773666325515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c5776f002756e344813006c9a646891, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Player.PlayerActions
