@@ -1,0 +1,83 @@
+using System;
+using System.Collections;
+using TheLastSignal.Game;
+using TheLastSignal.Player;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace TheLastSignal.Interaction
+{
+    /// <summary>
+    /// A door panel that opens once. Can require a quest item, a powered <see cref="ObjectiveSwitch"/> and the
+    /// objective order. A carving <see cref="NavMeshObstacle"/> blocks NPC paths until the door opens.
+    /// </summary>
+    [DisallowMultipleComponent, RequireComponent(typeof(Collider))]
+    public sealed class Door : MonoBehaviour, IInteractable
+    {
+        [SerializeField] private string prompt = "Open door";
+        [SerializeField] private string lockedPrompt = "Locked";
+        [Tooltip("Objective event id reported when the door opens.")]
+        [SerializeField] private string eventId;
+        [Tooltip("Optional quest item the player must hold.")]
+        [SerializeField] private string requiredItemId;
+        [Tooltip("Optional switch, such as a generator, that must be active first.")]
+        [SerializeField] private ObjectiveSwitch requiredSwitch;
+        [SerializeField] private ObjectiveSystem objectives;
+        [SerializeField] private Vector3 openOffset = new(0f, 2.6f, 0f);
+        [SerializeField, Min(0.05f)] private float openDuration = 0.8f;
+
+        private NavMeshObstacle obstacle;
+        private Collider blocker;
+        private Inventory viewer;
+
+        public bool IsOpen { get; private set; }
+        public event Action Opened;
+
+        private void Awake()
+        {
+            obstacle = GetComponent<NavMeshObstacle>();
+            blocker = GetComponent<Collider>();
+            if (!objectives)
+                objectives = FindFirstObjectByType<ObjectiveSystem>();
+            GameObject player = GameObject.FindWithTag("Player");
+            if (player)
+                viewer = player.GetComponent<Inventory>();
+        }
+
+        public string Prompt => IsOpen ? string.Empty : IsUnlocked(viewer) ? prompt : lockedPrompt;
+
+        private bool IsUnlocked(Inventory inventory) =>
+            (!requiredSwitch || requiredSwitch.IsActivated) &&
+            (!objectives || objectives.IsAvailable(eventId)) &&
+            (string.IsNullOrEmpty(requiredItemId) || (inventory && inventory.HasQuestItem(requiredItemId)));
+
+        public bool TryInteract(Inventory inventory)
+        {
+            if (IsOpen || !isActiveAndEnabled || !inventory || !IsUnlocked(inventory))
+                return false;
+
+            IsOpen = true;
+            // Stop blocking the player and NPC paths immediately; the panel only slides for feedback.
+            blocker.enabled = false;
+            if (obstacle)
+                obstacle.enabled = false;
+            StartCoroutine(Slide());
+            Opened?.Invoke();
+            if (objectives && !string.IsNullOrEmpty(eventId))
+                objectives.Report(eventId);
+            return true;
+        }
+
+        private IEnumerator Slide()
+        {
+            Vector3 start = transform.position;
+            Vector3 end = start + openOffset;
+            for (float t = 0f; t < openDuration; t += Time.deltaTime)
+            {
+                transform.position = Vector3.Lerp(start, end, t / openDuration);
+                yield return null;
+            }
+            transform.position = end;
+        }
+    }
+}

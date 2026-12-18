@@ -14,7 +14,7 @@ Owners are primary. Dependencies apply to integration and acceptance. Start inde
 | TASK-N02 | Osman | Listener and distinct hearing | TASK-N01 | TEST-AI04, TEST-AI05, TEST-AI06, TEST-AI07 (both NPCs) | DONE (CORE 10 basic mechanics) / AI-REPORTED + TEAM-REPORTED (Osman 8/8 manual, sandbox-limited). Open: production scene validation (long escape/chase, hearing boundaries, navigation), Animator rig and velocity blend, door and narrow-passage routes, real bottle throw. See PROGRESS.md |
 | TASK-L01 | Hayrunisa | City/hospital modular greybox | TASK-S04 | TEST-L01 (city and hospital) | TODO |
 | TASK-L02 | Hayrunisa | Generator/roof greybox and NavMesh | TASK-L01 | TEST-L01, TEST-L02 (all four areas, greybox navigation) | TODO |
-| TASK-G01 | Osman | Objective/state/final timer | TASK-P02, TASK-L02 | TEST-G01, TEST-G02, TEST-G03, TEST-P03 | TODO |
+| TASK-G01 | Osman | Objective/state/final timer | TASK-P02, TASK-L02 | TEST-G01, TEST-G02, TEST-G03, TEST-P03 | DONE (CORE 11–12 sandbox basic mechanics) / AI-REPORTED + TEAM-REPORTED (Osman 12/12 manual). Open: integration in the four production scenes, final menus (TASK-U01) and standalone build tests (TEST-B01, TEST-B02). See PROGRESS.md |
 | TASK-V01 | Hayrunisa | Models/rigs/animations/lighting/VFX | TASK-S05, TASK-N02 | TEST-V01, TEST-L02, TEST-AI07 | TODO |
 | TASK-U01 | Both | HUD/menu and audio | TASK-G01, TASK-V01 | TEST-U01, TEST-A01, TEST-P03 | TODO |
 | TASK-R01 | Both | Core gate, docs/build/video | TASK-S02, TASK-S04, TASK-S05, TASK-P01, TASK-P02, TASK-N01, TASK-N02, TASK-L01, TASK-L02, TASK-G01, TASK-V01, TASK-U01 | TEST-C01, TEST-C02, TEST-D01, TEST-D02, TEST-B01, TEST-B02, TEST-B03 (G0–G4, all Core functional tests, full release gate and separate tested build) | BLOCKED |
@@ -39,10 +39,10 @@ Count the binary result once under TASK-S02. Complex transfers require their own
 |---|---|---|---|
 | BUG-P02 | LOW (deferred) | Held W keeps the player on a ramp edge; falls on release. Root cause unverified. Hypothesis: `climbing` check (PlayerMotor.cs:76) fires while walking uphill along a sloped edge (velocity.y > 0, edge normal tilted downhill). Verify with per-frame logs of supported/climbing/edgeNormal/velocity.y | Retest before TASK-R01; fix with TASK-L02 ramps |
 | REV-P01 | MEDIUM | Ground stick 2 m/s loses contact on descents steeper than ~18° sprinting / ~30° walking; jump input may drop | Before TASK-L02 level slopes |
-| REV-P02 | MEDIUM | Recapture click and hold blocked from firing, AI-REPORTED PASS; firing TEAM-REPORTED PASS with physical mouse. Escape still releases the cursor | TASK-G01 pause integration pending |
+| REV-P02 | MEDIUM | RESOLVED in CORE 11–12 (AI-REPORTED): GameSession owns Escape for pause (`PlayerCamera.EscapeReleasesCursor` off), pause disables player input and frees the cursor, resume locks it again. Physical Escape pause/resume TEAM-REPORTED PASS | CLOSED |
 | REV-P03 | LOW | RESOLVED in CORE 08–09 (AI-REPORTED): PlayerMotor `groundMask` excludes Player, Enemy and Projectile layers. Player prefab on layer Player, Runner on Enemy | Physical slope retest with TASK-L02 |
 | REV-P04 | LOW | RESOLVED in CORE 08–09: PlayerMotor exposes IsGrounded, PlanarVelocity, PlanarSpeed, IsSprinting. Used by PlayerNoise | Animation use with TASK-V01 |
-| REV-P05 | LOW | No teleport/reset API (disable CC, set position, clear velocities) for restart/checkpoints | TASK-G01 (TEST-P03) |
+| REV-P05 | LOW | RESOLVED in CORE 11–12: `PlayerMotor.Teleport(position, yaw)` and `PlayerCamera.SetYaw`; restart reloads the scene | Checkpoints if added later |
 | REV-P06 | LOW | No terminal fall speed; Escape/click read from devices, not rebindable actions | TASK-U01 (optional) |
 
 ## Work item template

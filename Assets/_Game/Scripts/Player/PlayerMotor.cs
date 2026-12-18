@@ -75,6 +75,31 @@ namespace TheLastSignal.Player
                 planarVelocity = Vector3.zero;
         }
 
+        /// <summary>
+        /// Moves the player instantly, for spawns, checkpoints and restarts. Clears all momentum so the
+        /// controller does not carry a fall or run into the new position.
+        /// </summary>
+        public void Teleport(Vector3 position, float worldYaw)
+        {
+            if (!controller)
+                controller = GetComponent<CharacterController>();
+            bool wasEnabled = controller.enabled;
+            controller.enabled = false;
+            transform.position = position;
+            controller.enabled = wasEnabled;
+            Physics.SyncTransforms();
+
+            planarVelocity = Vector3.zero;
+            verticalSpeed = 0f;
+            PlanarVelocity = Vector3.zero;
+            IsSprinting = false;
+            if (visual)
+                visual.rotation = Quaternion.Euler(0f, worldYaw, 0f);
+            var playerCamera = GetComponent<PlayerCamera>();
+            if (playerCamera)
+                playerCamera.SetYaw(worldYaw);
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;

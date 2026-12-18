@@ -23,6 +23,10 @@ namespace TheLastSignal.Player
         private bool cursorReleased;
 
         public Transform CameraTarget => cameraTarget;
+        /// <summary>
+        /// When true, Escape releases the cursor. A GameSession turns this off because it owns Escape for pause.
+        /// </summary>
+        public bool EscapeReleasesCursor { get; set; } = true;
         public bool GameplayInputReady { get; private set; }
 
         private void OnValidate()
@@ -56,6 +60,14 @@ namespace TheLastSignal.Player
                 SetCursorLocked(CanLook && !cursorReleased);
         }
 
+        /// <summary>Points the camera along a world yaw, for spawns and teleports.</summary>
+        public void SetYaw(float worldYaw)
+        {
+            yaw = Mathf.Repeat(worldYaw, 360f);
+            if (cameraTarget)
+                cameraTarget.rotation = Quaternion.Euler(pitch, yaw, 0f);
+        }
+
         private bool CanLook => inputEnabled && Time.timeScale > 0f && Application.isFocused;
 
         private void OnEnable() => SetCursorLocked(CanLook && !cursorReleased);
@@ -81,7 +93,7 @@ namespace TheLastSignal.Player
             }
 
             bool wasReleased = cursorReleased;
-            if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+            if (EscapeReleasesCursor && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
                 cursorReleased = true;
             else if (Mouse.current?.leftButton.wasPressedThisFrame == true)
                 cursorReleased = false;
