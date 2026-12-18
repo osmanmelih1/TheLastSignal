@@ -1,0 +1,61 @@
+# Test plan — acceptance and evidence
+Use VERIFIED for direct inspection, TEAM-REPORTED for historical results and STUDENT-CONFIRMED for decisions. Record PASS or FAIL only for executed checks with evidence. Unexecuted checks are NOT RUN. Missing supporting evidence is PENDING EVIDENCE. See PROGRESS.md for sources.
+
+Local branch and tree inspection (TEST-S03) VERIFIED. TEST-S02, TEST-S04 and TEST-S05 have TEAM-REPORTED historical outcomes only. TEST-D01 and TEST-D02 pending review. Other checks remain unverified. No production acceptance inferred from setup.
+Test on both Windows laptops with exact editor version and final standalone build. Store date, tester, commit, scene, steps, expected/actual, pass/fail/not run and evidence path. Severity: blocker (cannot build/finish), major (core functionality broken), minor (polish). No invented results.
+
+| ID | Steps | Expected |
+|---|---|---|
+| TEST-S01 | Clone/fetch approved commit; check Unity version, real LFS binary on both PCs, verify tracked pointer OID and SHA256 of hydrated bytes | Same commit and bytes, no missing assets |
+| TEST-S02 | Read project, scene, hierarchy and Console via each client on both PCs, then authorized disposable Codex object test | Live data matches Editor; reversible diff |
+| TEST-S03 | Inspect branch refs, setup history and cleanup trees | Expected commits and identical tracked trees |
+| TEST-S04 | Build and launch initial Windows smoke scene on both PCs | Both launch outside Editor, no final acceptance credit |
+| TEST-S05 | Transfer Cube and Sphere in opposite directions, compare GUIDs, normalized blobs, transforms and components | Match despite text EOL differences, clean reverts |
+| TEST-S06 | Transfer approved prefab with materials, textures and nested references | Both machines resolve dependencies and render correctly |
+| TEST-S07 | Check compatibility and approval, then inspect installed Cinemachine and compile | Approved version resolves in manifest and lock, no compile errors |
+| TEST-S08 | Observe Antigravity startup without explicit file prompt | Automatic instruction loading demonstrated or continue manual reading |
+| TEST-S09 | Run approved supervised pilot per NIGHT_TASKS.md | Bounded stop and scoped changes only, unattended execution still unproven |
+| TEST-AS01 | Inspect registry proof before import | Source, both seats, sharing rights, attribution, URP, size and LFS reviewed |
+| TEST-P01 | Walk/run/jump on flat/slope, release input | Responsive movement, gravity and grounded state |
+| TEST-P02 | Orbit camera near wall/door | No wall clipping or uncontrolled rotation |
+| TEST-P03 | Pause/resume/restart while moving | Input and time recover; no duplicate player |
+| TEST-I01 | Shoot target, wall and empty ammo | Correct hits, cooldown, no negative ammo |
+| TEST-I02 | Pick up ammo/health/bottle, use kit | Counts and health clamp, pickup consumed once |
+| TEST-I03 | Throw bottle, use door/generator at valid/invalid range | Physics landing, sound at impact, prerequisites enforced |
+| TEST-I04 | Apply damage, heal and repeat lethal hit | Health bounded, damage applied once per hit, death emitted once |
+| TEST-AI01 | Runner patrol, enter cone, leave cone | Correct states and distance checks |
+| TEST-AI02 | Hide behind wall; lose sight | LOS blocks detection; last-known search then patrol |
+| TEST-AI03 | Attack in/out of range, blocked path | Cooldown and single damage; safe stuck recovery |
+| TEST-AI04 | Listener hears walk/run/gun/bottle at inside/outside radius | Appropriate cue response, no omniscient chase |
+| TEST-AI05 | Compare both NPCs same scene; distract Listener away | Distinct observable behavior and valid NavMesh path |
+| TEST-G01 | Complete all four chapters in order | Objective progression, fuse/power/roof/radio gates |
+| TEST-G02 | Die during final timer; restart | Game Over once, timer stops, clean reset |
+| TEST-G03 | Survive final timer | Victory once; no conflicting defeat or repeated completion |
+| TEST-L01 | Navigate intended route without external help | Readable layout, no softlocks |
+| TEST-L02 | Check colliders, doors, navmesh and lighting | No fall-through, stuck NPCs or missing materials |
+| TEST-V01 | Move, fire, attack, receive damage | Locomotion/action animation, feedback and VFX visible |
+| TEST-U01 | Compare HUD to actual counts, test all menus | Accurate UI, usable pause/restart/quit |
+| TEST-A01 | Move near sound sources, change volume, pause | Spatial audio and volume behave as intended |
+| TEST-C01 | Inspect component boundaries, ScriptableObjects, interfaces/events and meaningful commits. Both students explain core code and NPC transitions | Single-purpose components, configuration assets and event wiring verified. Student-authored gameplay/NPC code; explainable, attributed, reviewed source |
+| TEST-B01 | Build Windows x64 with approved scenes; launch outside Editor | Build succeeds; no missing dependencies |
+| TEST-B02 | Full standalone playthrough on both PCs | Start-to-victory and defeat/restart pass |
+| TEST-B03 | Profile representative worst scene; inspect console/logs | Record FPS/frame time/memory; no unresolved errors/blockers |
+| TEST-E01 | Shoulder aim/reload/recoil/flashlight/crouch, melee, health-kit crafting, inventory UI, notifications and advanced resources | Correct controls, magazine/reserve counts, costs, UI feedback and state changes |
+| TEST-E02 | Brute, alert sharing, alternate route, mini boss | Distinct behavior, valid NavMesh and animation, playable routes and encounter |
+| TEST-E03 | Intro/final/heli, radio/notes, environmental storytelling, dynamic alarm music/lights, fog/dust and enhanced audio/VFX | Readable licensed content, correct state transitions, cinematics skippable or robust, no blocked gameplay |
+| TEST-E04 | Repeat all mandatory Core tests on Enhanced build | No regressions |
+
+## Release gate
+Require reviewed TEST-D01 and TEST-D02 evidence and proof for every rubric criterion. Ensure all mandatory Core tests pass after any necessary fixes and retests, no known blockers, working Windows build on both PCs, credits/licenses/README, gameplay video 2–3 min, student explanation. Save actual release commit tag `v1.0-core`, build archive and separate backup. Verify submission channel and cutoff separately. Optional workflow pilots do not gate release. Enhanced gate repeats Core regression plus TEST-E01–TEST-E04. Proposed performance target 1080p/60 FPS on RTX3060, record actual measurements and settings; not an official threshold.
+
+## Evidence template
+Test ID | Evidence source | Date | Tester | Commit | Editor/build | Steps | Expected | Actual | Status | Evidence | Bug ID. Keep large videos/builds out of Git unless approved; store separately.
+
+## Added rubric acceptance checks
+| ID | Steps | Expected |
+|---|---|---|
+| TEST-AI06 | Test cone, occlusion raycast and hearing independently for both NPC types; observe each of their five states | Both combine all three sensors with distinct priorities; no tracking through walls by vision |
+| TEST-AI07 | Repeat routes around obstacles, doors and narrow passages; observe animation during locomotion | Correct paths and recovery, no stuck agents during tests, blend speed follows agent velocity |
+| TEST-C02 | Review student-authored gameplay commits and explain decisions in live rehearsal | Both students can explain their contributions; no AI-authored graded gameplay |
+| TEST-D01 | Verify instructor approval for shared submission and announced deadline | Review dated student confirmation in PROGRESS.md against RUBRIC.md, record reviewer, source, date, joint scope and exact deadline. No written evidence assumed. PENDING EVIDENCE until recorded |
+| TEST-D02 | Review task links, academic boundaries, root hashes and rubric weights | Shared instructions match, ten weights total 100, no missing mappings |

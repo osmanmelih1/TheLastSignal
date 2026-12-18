@@ -1,0 +1,40 @@
+# Task board — 18 December 2026
+Owners are primary. Dependencies apply to integration and acceptance. Start independent preparation immediately on separate owned paths. One writer per scene, prefab or shared config. See PROGRESS.md for checkpoint evidence. TASK and TEST numbers are separate namespaces. Shared test IDs require only the relevant subcase per task and full coverage at release.
+
+| ID | Owner | Task | Depends | Acceptance | Status |
+|---|---|---|---|---|---|
+| TASK-S01 | Both | Repo/branch setup | — | TEST-S03 (9e53468 and local branch refs) | DONE / VERIFIED |
+| TASK-S02 | Both | Live project, LFS binary transfer, build | TASK-S01 | TEST-S01, TEST-S04 (binary via TASK-S06 only) | PARTIAL / TEAM-REPORTED smoke |
+| TASK-S03 | Both | CLI/MCP read + controlled edit | TASK-S01 | TEST-S02 (Codex edits only) | DONE / TEAM-REPORTED |
+| TASK-S04 | Both | Approve docs and rubric | TASK-S01 | TEST-D01, TEST-D02 (rubric mapping and synchronized instructions) | IN PROGRESS / STUDENT-CONFIRMED decisions |
+| TASK-S05 | Hayrunisa | Asset shortlist/registry | TASK-S04 | TEST-AS01 | TODO |
+| TASK-P01 | Osman | Player input/movement/camera | TASK-S04, TASK-S09 | TEST-P01, TEST-P02 | TODO |
+| TASK-P02 | Osman | Health/weapon/inventory/interaction | TASK-P01 | TEST-I01, TEST-I02, TEST-I03, TEST-I04 | TODO |
+| TASK-N01 | Osman | Sound bus and Runner | TASK-P02 | TEST-AI01, TEST-AI02, TEST-AI03, TEST-AI06, TEST-AI07 (Runner subcases) | TODO |
+| TASK-N02 | Osman | Listener and distinct hearing | TASK-N01 | TEST-AI04, TEST-AI05, TEST-AI06, TEST-AI07 (both NPCs) | TODO |
+| TASK-L01 | Hayrunisa | City/hospital modular greybox | TASK-S04 | TEST-L01 (city and hospital) | TODO |
+| TASK-L02 | Hayrunisa | Generator/roof greybox and NavMesh | TASK-L01 | TEST-L01, TEST-L02 (all four areas, greybox navigation) | TODO |
+| TASK-G01 | Osman | Objective/state/final timer | TASK-P02, TASK-L02 | TEST-G01, TEST-G02, TEST-G03, TEST-P03 | TODO |
+| TASK-V01 | Hayrunisa | Models/rigs/animations/lighting/VFX | TASK-S05, TASK-N02 | TEST-V01, TEST-L02, TEST-AI07 | TODO |
+| TASK-U01 | Both | HUD/menu and audio | TASK-G01, TASK-V01 | TEST-U01, TEST-A01, TEST-P03 | TODO |
+| TASK-R01 | Both | Core gate, docs/build/video | TASK-S02, TASK-S04, TASK-S05, TASK-P01, TASK-P02, TASK-N01, TASK-N02, TASK-L01, TASK-L02, TASK-G01, TASK-V01, TASK-U01 | TEST-C01, TEST-C02, TEST-D01, TEST-D02, TEST-B01, TEST-B02, TEST-B03 (G0–G4, all Core functional tests, full release gate and separate tested build) | BLOCKED |
+| TASK-E01 | Osman | Shoulder aim/recoil/reload/flashlight/crouch | TASK-R01 | TEST-E01 (controls) | BLOCKED |
+| TASK-E02 | Hayrunisa | Radio and notes and environmental storytelling | TASK-R01 | TEST-E03 (story content and credits) | BLOCKED |
+| TASK-E03 | Osman | Brute, melee, alert sharing, health-kit crafting, advanced resource management, inventory UI and richer notifications | TASK-R01 | TEST-E01, TEST-E02 (combat, resources, UI and alerts) | BLOCKED |
+| TASK-E04 | Hayrunisa | Alternate routes/Brute presentation | TASK-E03 | TEST-E02 (routes, presentation and NavMesh) | BLOCKED |
+| TASK-E05 | Both | Mini boss, dynamic alarm lights/music | TASK-E03, TASK-E04 | TEST-E02, TEST-E03 (encounter and dynamic alarm) | BLOCKED |
+| TASK-E06 | Hayrunisa | Intro/final, helicopter evacuation, fog/dust, enhanced audio/VFX | TASK-R01 | TEST-E03 (robust or skippable cinematics and atmosphere) | BLOCKED |
+| TASK-R02 | Both | Enhanced regression/release | TASK-E01, TASK-E02, TASK-E03, TASK-E04, TASK-E05, TASK-E06 | TEST-E01, TEST-E02, TEST-E03, TEST-E04, TEST-B01, TEST-B02, TEST-B03 (all Enhanced subcases and full Core regression on both PCs) | BLOCKED |
+| TASK-S06 | Both | Real binary LFS transfer, child of TASK-S02 | TASK-S01 | TEST-S01 | TODO |
+| TASK-S07 | Both | Bidirectional basic prefab record | TASK-S01 | TEST-S05 | DONE / TEAM-REPORTED |
+| TASK-S08 | Both | Complex dependency transfer | TASK-S01 | TEST-S06 | TODO |
+| TASK-S09 | Osman | Select compatible Cinemachine and obtain approval before installation | TASK-S01 | TEST-S07 | TODO / missing |
+| TASK-S10 | Hayrunisa | Optional automatic GEMINI.md discovery | — | TEST-S08 | TODO |
+| TASK-S11 | Both | Optional supervised night pilot | — | TEST-S09 | TODO |
+
+Count the binary result once under TASK-S02. Complex transfers require their own evidence before relying on shared dependencies. Manual workflows allow production without TASK-S10 or TASK-S11. See ROADMAP.md for the Core checkpoint.
+
+## Work item template
+ID / owner / branch / permitted paths / dependencies / acceptance tests / rollback point / status / commit / test evidence / blockers. Use small tasks (one outcome), never let agents claim DONE without evidence.
+
+All gameplay/NPC implementation tasks are student-authored. AI assists with learning, review, and permitted tests, not implementation.
