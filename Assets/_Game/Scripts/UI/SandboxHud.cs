@@ -49,6 +49,7 @@ namespace TheLastSignal.UI
         private int lastHealth = -1;
         private int lastAmmo = -1;
         private int lastKits = -1;
+        private int lastBottles = -1;
         private bool initialized;
 
         private void Awake()
@@ -107,6 +108,7 @@ namespace TheLastSignal.UI
             lastHealth = playerHealth.Current;
             lastAmmo = inventory.Ammo;
             lastKits = inventory.HealthKits;
+            lastBottles = inventory.Bottles;
             RefreshHealth();
             RefreshCounts();
             SetHitmarkerVisible(false, false);
@@ -146,8 +148,10 @@ namespace TheLastSignal.UI
         {
             int ammoDelta = inventory.Ammo - lastAmmo;
             int kitDelta = inventory.HealthKits - lastKits;
+            int bottleDelta = inventory.Bottles - lastBottles;
             lastAmmo = inventory.Ammo;
             lastKits = inventory.HealthKits;
+            lastBottles = inventory.Bottles;
 
             if (ammoDelta > 0)
                 Notify($"+{ammoDelta} ammo");
@@ -155,6 +159,10 @@ namespace TheLastSignal.UI
                 Notify($"+{kitDelta} health kit");
             else if (kitDelta < 0)
                 Notify("Health kit used");
+            if (bottleDelta > 0)
+                Notify($"+{bottleDelta} bottle");
+            else if (bottleDelta < 0)
+                Notify("Bottle thrown");
             RefreshCounts();
         }
 
@@ -181,6 +189,7 @@ namespace TheLastSignal.UI
         private void RefreshCounts()
         {
             countsText.text = $"Ammo: {inventory.Ammo}    Health kits: {inventory.HealthKits} [H]    " +
+                              $"Bottles: {inventory.Bottles}/{inventory.BottleCapacity} [G]    " +
                               $"Quest items: {inventory.QuestItemCount}";
         }
 
@@ -269,7 +278,7 @@ namespace TheLastSignal.UI
             healthText = HudFactory.CreateText("HealthText", root, bottomLeft, bottomLeft, new Vector2(48f, 80f),
                 new Vector2(360f, 26f), 20, TextAnchor.MiddleLeft);
             countsText = HudFactory.CreateText("CountsText", root, bottomLeft, bottomLeft, new Vector2(40f, 40f),
-                new Vector2(800f, 30f), 22, TextAnchor.MiddleLeft);
+                new Vector2(1100f, 30f), 22, TextAnchor.MiddleLeft);
 
             // Below crosshair: interaction prompt and hold progress.
             promptText = HudFactory.CreateText("PromptText", root, centre, new Vector2(0.5f, 1f), new Vector2(0f, -60f),

@@ -140,6 +140,7 @@ GameObject:
   - component: {fileID: 3180294732909833343}
   - component: {fileID: 2405157743336711190}
   - component: {fileID: 7686631146095640730}
+  - component: {fileID: 1491745454210615655}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -259,6 +260,7 @@ MonoBehaviour:
   ammoCapacity: 60
   kitCapacity: 3
   healingPerKit: 35
+  bottleCapacity: 3
 --- !u!114 &4466235521330611354
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -325,3 +327,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Player.PlayerNoise
   config: {fileID: 11400000, guid: 7382d07fbbbc2e24a9da1ece4f5618ed, type: 2}
+--- !u!114 &1491745454210615655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5641540773666325515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94ebb02e15a371b409c40eeb25163a14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Player.BottleThrower
+  config: {fileID: 11400000, guid: ce7bc53a1ce29424aab00328f2201588, type: 2}
