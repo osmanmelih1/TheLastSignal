@@ -197,4 +197,6 @@ TEAM-REPORTED (CORE 14.4, Osman, physical keyboard and mouse, GameplaySandbox on
 
 Git (CORE 14.5): `EditorBuildSettings.asset`, `ProjectSettings.asset` and `ShaderGraphSettings.asset` showed as modified after Unity opened the worktree. Identical to HEAD after removing CR bytes (SHA-256 compare), so line endings only; restored to HEAD. Afterwards Unity rewrote `Assets/Settings/Mobile_RPAsset.asset` (URP asset version 12 to 13, added `m_ReflectionProbeAtlas` and `m_AllowPostProcessAlphaOutput`, removed `m_UseLegacyLightmaps`). This is a real content change from the URP template asset upgrade; left uncommitted and not reverted, pending team decision.
 
+Decision (CORE 14.6, Osman approved): keep the `Mobile_RPAsset.asset` change. VERIFIED read-only: URP 17.3.0 `UniversalRenderPipelineAsset` migration 12 to 13 only bumps the version and marks the asset dirty; new fields carry defaults and the removed `m_UseLegacyLightmaps` is no longer a serialized field. `PC_RPAsset` was already version 13 with the same field set. Windows default quality (PC) and the Graphics default pipeline use `PC_RPAsset`, so the Windows build is unaffected. Reverting would make Unity reapply the upgrade on every open.
+
 Open: TEST-L01, TEST-L02, real Player, Runner and Listener tests and bottle distraction in the four production scenes; no gameplay objects are placed there yet.
