@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 98010676947396270}
   - component: {fileID: 8627415920561067601}
   - component: {fileID: 4182371289883481406}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Visual
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -99,7 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4953284970070442531}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: CameraTarget
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -139,7 +139,8 @@ GameObject:
   - component: {fileID: 8813245553047657169}
   - component: {fileID: 3180294732909833343}
   - component: {fileID: 2405157743336711190}
-  m_Layer: 0
+  - component: {fileID: 7686631146095640730}
+  m_Layer: 6
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -209,6 +210,9 @@ MonoBehaviour:
   rotationSpeed: 720
   jumpHeight: 1.2
   gravity: -20
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294966075
 --- !u!114 &4904760370610963760
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -308,3 +312,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c5776f002756e344813006c9a646891, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Player.PlayerActions
+--- !u!114 &7686631146095640730
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5641540773666325515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efa009844d6b0894b8092835d75c7b6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Player.PlayerNoise
+  config: {fileID: 11400000, guid: 7382d07fbbbc2e24a9da1ece4f5618ed, type: 2}

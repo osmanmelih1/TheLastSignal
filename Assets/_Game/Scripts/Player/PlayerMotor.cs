@@ -21,6 +21,10 @@ namespace TheLastSignal.Player
         [SerializeField, Min(0f)] private float jumpHeight = 1.2f;
         [SerializeField] private float gravity = -20f;
 
+        [Header("Ground")]
+        [Tooltip("Layers that can support the player. Exclude Player and Enemy so characters never count as floor.")]
+        [SerializeField] private LayerMask groundMask = Physics.DefaultRaycastLayers;
+
         private const float GroundStickSpeed = 2f;
         private CharacterController controller;
         private InputAction move;
@@ -29,6 +33,17 @@ namespace TheLastSignal.Player
         private Vector3 planarVelocity;
         private float verticalSpeed;
         private bool inputEnabled = true;
+
+        // Read-only movement state for animation, footstep noise and NPC tests.
+        public bool IsGrounded { get; private set; }
+        /// <summary>Horizontal velocity the controller actually achieved last frame, after collisions.</summary>
+        public Vector3 PlanarVelocity { get; private set; }
+        public float PlanarSpeed => PlanarVelocity.magnitude;
+        /// <summary>True while sprint is held with movement input.</summary>
+        public bool IsSprinting { get; private set; }
+        public float WalkSpeed => walkSpeed;
+        public float SprintSpeed => sprintSpeed;
+        public LayerMask GroundMask => groundMask;
 
         private void OnValidate()
         {
@@ -99,6 +114,11 @@ namespace TheLastSignal.Player
 
             if ((hits & CollisionFlags.Above) != 0 && verticalSpeed > 0f)
                 verticalSpeed = 0f;
+
+            IsGrounded = controller.isGrounded;
+            Vector3 achieved = controller.velocity;
+            achieved.y = 0f;
+            PlanarVelocity = achieved;
         }
 
         private bool HasFootSupport(out Vector3 edgeNormal)
@@ -112,13 +132,13 @@ namespace TheLastSignal.Player
             float minUp = Mathf.Cos(controller.slopeLimit * Mathf.Deg2Rad);
             edgeNormal = Vector3.zero;
             if (Physics.SphereCast(foot, skin, Vector3.down, out RaycastHit support,
-                    radius * 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                    radius * 2f, groundMask, QueryTriggerInteraction.Ignore)
                 && support.normal.y >= minUp && support.distance * support.normal.y <= radius + skin)
                 return true;
 
             // Only probe the full capsule width when the centre lacks support.
             if (Physics.SphereCast(foot + Vector3.up * radius, radius + skin, Vector3.down,
-                    out RaycastHit edge, radius + skin, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                    out RaycastHit edge, radius + skin, groundMask, QueryTriggerInteraction.Ignore))
                 edgeNormal = edge.normal;
             return false;
         }
@@ -129,6 +149,7 @@ namespace TheLastSignal.Player
             Vector3 forward = Vector3.ProjectOnPlane(cameraTarget.forward, Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             float speed = inputEnabled && sprint.IsPressed() ? sprintSpeed : walkSpeed;
+            IsSprinting = inputEnabled && sprint.IsPressed() && input.sqrMagnitude > 0.01f;
             Vector3 desired = (right * input.x + forward * input.y) * speed;
             float rate = desired.sqrMagnitude < planarVelocity.sqrMagnitude ? deceleration : acceleration;
             planarVelocity = Vector3.MoveTowards(planarVelocity, desired, rate * dt);

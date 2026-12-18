@@ -67,3 +67,26 @@ Osman, dev/osman, base `996ce8f`, uncommitted. TEAM-REPORTED (Osman, physical mo
 Checkpoint inspection by Claude Code (read-only): Unity Console 0 errors and 0 warnings, GameplaySandbox active and not dirty. Local AI configuration (`.codex/`, `.claude/settings.local.json`) is ignored and excluded. `git diff --check` reports only Unity-generated empty `m_Name:` trailing spaces, preserved.
 
 TASK-P02 basic mechanics recorded as DONE. Open integration tests retained: bottle pickup/throw and impact sound (TEST-I02, TEST-I03), door and generator prerequisites (TEST-I03), TEST-P03 pending GameSession, REV-P02 pause integration with TASK-G01. Next: commit approval, then TASK-N01.
+
+## TASK-N01 / CORE 08–09 SoundBus and Runner — 2026-12-19
+
+Osman approved scope, code, MCP, prefab, scene, compilation and Play Mode on dev/osman, base `6c6eb29`, uncommitted. Osman separately approved adding five layers to the shared `ProjectSettings/TagManager.asset`: 6 Player, 7 Enemy, 8 World, 9 Interactable, 10 Projectile. Collision matrix unchanged. Unity also bumped the TagManager serialized version on save. Claude Code authored.
+
+Added Audio/SoundBus (SoundKind Walk, Run, Gunshot, BottleImpact, Alarm; safe subscribe/unsubscribe), Player/PlayerNoise (footsteps from PlayerMotor state, gunshot from Weapon.OnFired), Config/NoiseConfig and Config/NpcConfig, AI/VisionSensor, AI/HearingSensor, AI/PatrolRoute, AI/RunnerBrain (Patrol, Investigate, Chase, Attack, Search, Dead), AI/AgentAnimationDriver with INpcAnimationSource (agent velocity to optional Animator Speed/Attack/Dead) and sandbox-only AI/NpcDebugLabel. PlayerMotor: `groundMask` (REV-P03) and read-only movement state (REV-P04). Assets: Config/RunnerConfig, Config/PlayerNoise, Art/Materials/M_Runner, Prefabs/Enemies/Runner (Enemy layer, NavMeshAgent, 75 HP, WorldHealthBar). Player.prefab moved to layer Player, PlayerNoise added. GameplaySandbox: NavMeshSurface `NavMesh` (render meshes, excludes Player/Enemy/Interactable/Projectile), baked data `Scenes/GameplaySandbox/NavMesh-NavMesh.asset`, `Runner_PatrolRoute` (4 waypoints north of Test_Wall), Runner at (10,0,14). Camera collision filter now ignores Player and Enemy layers.
+
+### AI-REPORTED evidence (MCP execute_code, EditorApplication.Step at 0.02 s)
+
+| Check | Observed |
+|---|---|
+| TEST-AI01 | Patrol at 2 m/s, normalized speed 0.31. Player 8 m in front seen, 8 m behind not seen (out of cone), 20 m not seen (range). Patrol to Chase on sight |
+| TEST-AI02 | Player behind Test_Wall at 8 m: in range and cone, LOS blocked. Chase to Search 0.52 s after losing sight, Search to Patrol after 6.02 s, never re-acquired |
+| TEST-AI03 | In range 3.6 s: three attacks, 15 damage each at 1.56 s intervals (0.35 s windup + 1.2 s cooldown). Dodge during windup: resolved false, no damage, back to Chase. 1.2 m through the wall: no damage, Search. Lethal: one death event, then Patrol |
+| TEST-AI06 Runner | Walk sound (r 4) at 6 m ignored, run sound (r 10) heard, Investigate at the sound point, arrive, wait 3.02 s, Patrol. Real Weapon.TryFire published a gunshot heard from 20 m outside the cone |
+| TEST-AI07 Runner partial | Path around Test_Wall complete (6 corners), reached in 3.48 s with no stalled frames. Zero speed in patrol detected as stuck after 2.02 s, then patrol continued. Door and narrow-passage routes NOT RUN |
+| Regression | Player grounded on layer Player with new mask. Camera-centre shots killed the Runner in 3 hits at 0.26 s spacing. Dead: agent and colliders off, hearing off, no reaction to later sound, visual toppled. Damage zone 85 to 65 |
+
+The first shooting attempt missed because the test aimed from the camera pivot instead of the camera, a test-script error. The corrected run is the result above. Footstep noise from real movement NOT RUN: virtual keyboard input was not processed while the Editor was in the background, so the test device was removed by ID. Physical mouse and keyboard retest NOT RUN. No Animator rig yet, so animation is limited to the velocity value. Player death has no restart until GameSession (TASK-G01). Final Console: 0 errors, 0 warnings (an earlier MCP WebSocket warning recurred after reload). Play Mode off, scene saved and clean. Next: student physical retest, review, then commit approval and TASK-N02.
+
+## TASK-N01 / CORE 08–09 checkpoint — 2026-12-19
+
+TEAM-REPORTED (Osman, physical mouse and keyboard, 9/9 PASS): patrol, chase, wall blocks sight, navigation, attack, gunshot noise, run noise, Runner death and Player/HUD regression. TASK-N01 basic mechanics recorded as DONE. Open: Animator rig and velocity blend, door and narrow-passage routes, walk-noise radius boundary with real movement, production scene integration (TEST-AI07, TEST-V01, TEST-L02). Checkpoint inspection by Claude Code: Console 0 errors and 0 warnings, GameplaySandbox saved and clean, every new asset has its .meta, the scene NavMeshSurface references `NavMesh-NavMesh.asset` by GUID. That NavMesh data is a 13 KB Unity binary file. No LFS rule covers `.asset`, so it is committed as a normal Git binary. Approved TagManager layers 6–10 included. Next: TASK-N02 Listener.
