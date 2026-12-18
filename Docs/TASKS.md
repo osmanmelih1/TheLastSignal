@@ -8,7 +8,7 @@ Owners are primary. Dependencies apply to integration and acceptance. Start inde
 | TASK-S03 | Both | CLI/MCP read + controlled edit | TASK-S01 | TEST-S02 (Codex edits only) | DONE / TEAM-REPORTED |
 | TASK-S04 | Both | Approve docs and rubric | TASK-S01 | TEST-D01, TEST-D02 (rubric mapping and synchronized instructions) | IN PROGRESS / STUDENT-CONFIRMED decisions |
 | TASK-S05 | Hayrunisa | Asset shortlist/registry | TASK-S04 | TEST-AS01 | TODO |
-| TASK-P01 | Osman | Player input/movement/camera | TASK-S04, TASK-S09 | TEST-P01, TEST-P02 | TODO |
+| TASK-P01 | Osman | Player input/movement/camera | TASK-S04, TASK-S09 | TEST-P01, TEST-P02 | DONE (CORE 04) / AI-REPORTED + TEAM-REPORTED; TEST-P02 corridor subcases PENDING EVIDENCE; BUG-P02 deferred |
 | TASK-P02 | Osman | Health/weapon/inventory/interaction | TASK-P01 | TEST-I01, TEST-I02, TEST-I03, TEST-I04 | TODO |
 | TASK-N01 | Osman | Sound bus and Runner | TASK-P02 | TEST-AI01, TEST-AI02, TEST-AI03, TEST-AI06, TEST-AI07 (Runner subcases) | TODO |
 | TASK-N02 | Osman | Listener and distinct hearing | TASK-N01 | TEST-AI04, TEST-AI05, TEST-AI06, TEST-AI07 (both NPCs) | TODO |
@@ -28,13 +28,24 @@ Owners are primary. Dependencies apply to integration and acceptance. Start inde
 | TASK-S06 | Both | Real binary LFS transfer, child of TASK-S02 | TASK-S01 | TEST-S01 | TODO |
 | TASK-S07 | Both | Bidirectional basic prefab record | TASK-S01 | TEST-S05 | DONE / TEAM-REPORTED |
 | TASK-S08 | Both | Complex dependency transfer | TASK-S01 | TEST-S06 | TODO |
-| TASK-S09 | Osman | Select compatible Cinemachine and obtain approval before installation | TASK-S01 | TEST-S07 | TODO / missing |
+| TASK-S09 | Osman | Verify Cinemachine compatibility, installation approval and compilation | TASK-S01 | TEST-S07 | PARTIAL / 3.1.8 installed locally, approval and compile evidence pending |
 | TASK-S10 | Hayrunisa | Optional automatic GEMINI.md discovery | — | TEST-S08 | TODO |
 | TASK-S11 | Both | Optional supervised night pilot | — | TEST-S09 | TODO |
 
 Count the binary result once under TASK-S02. Complex transfers require their own evidence before relying on shared dependencies. Manual workflows allow production without TASK-S10 or TASK-S11. See ROADMAP.md for the Core checkpoint.
 
+## Deferred follow-ups from CORE 04 review (2026-12-18)
+| ID | Severity | Finding | Target task |
+|---|---|---|---|
+| BUG-P02 | LOW (deferred) | Held W keeps the player on a ramp edge; falls on release. Root cause unverified. Hypothesis: `climbing` check (PlayerMotor.cs:76) fires while walking uphill along a sloped edge (velocity.y > 0, edge normal tilted downhill). Verify with per-frame logs of supported/climbing/edgeNormal/velocity.y | Retest before TASK-R01; fix with TASK-L02 ramps |
+| REV-P01 | MEDIUM | Ground stick 2 m/s loses contact on descents steeper than ~18° sprinting / ~30° walking; jump input may drop | Before TASK-L02 level slopes |
+| REV-P02 | MEDIUM | Left click recaptures cursor and Escape releases it; will collide with fire and pause input | TASK-P02, TASK-G01 |
+| REV-P03 | LOW | Ground probes use DefaultRaycastLayers; self-ignore relies on initial overlap; enemies could count as support. Add LayerMask with Player/Enemy layers | TASK-N01 |
+| REV-P04 | LOW | No read-only movement state (grounded, planar speed) for animation/footsteps | TASK-V01, TASK-N01 |
+| REV-P05 | LOW | No teleport/reset API (disable CC, set position, clear velocities) for restart/checkpoints | TASK-G01 (TEST-P03) |
+| REV-P06 | LOW | No terminal fall speed; Escape/click read from devices, not rebindable actions | TASK-U01 (optional) |
+
 ## Work item template
 ID / owner / branch / permitted paths / dependencies / acceptance tests / rollback point / status / commit / test evidence / blockers. Use small tasks (one outcome), never let agents claim DONE without evidence.
 
-All gameplay/NPC implementation tasks are student-authored. AI assists with learning, review, and permitted tests, not implementation.
+AI may implement explicitly approved gameplay and NPC tasks under AI_WORKFLOW.md. Record AI contributions, student review and test evidence separately.

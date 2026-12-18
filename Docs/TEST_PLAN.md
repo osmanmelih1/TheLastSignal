@@ -1,7 +1,8 @@
 # Test plan — acceptance and evidence
 Use VERIFIED for direct inspection, TEAM-REPORTED for historical results and STUDENT-CONFIRMED for decisions. Record PASS or FAIL only for executed checks with evidence. Unexecuted checks are NOT RUN. Missing supporting evidence is PENDING EVIDENCE. See PROGRESS.md for sources.
 
-Local branch and tree inspection (TEST-S03) VERIFIED. TEST-S02, TEST-S04 and TEST-S05 have TEAM-REPORTED historical outcomes only. TEST-D01 and TEST-D02 pending review. Other checks remain unverified. No production acceptance inferred from setup.
+Local branch and tree inspection (TEST-S03) VERIFIED. TEST-S02, TEST-S04 and TEST-S05 have TEAM-REPORTED historical outcomes only. TEST-D01 and TEST-D02 pending review. Other checks remain unverified.
+CORE 04 (2026-12-18, base ada2c93, GameplaySandbox): TEST-P01 — AI-REPORTED PASS (Codex, 28/28 automated behavior tests, not independently re-run) and TEAM-REPORTED PASS (Osman, manual keyboard/mouse); 15° slope only, BUG-P02 deferred. TEST-P02 — camera collision configured and inspected (VERIFIED by review); wall/corner/narrow-corridor runs PENDING EVIDENCE. TEST-P03 — NOT RUN, open until GameSession pause/restart exists. No production acceptance inferred from setup.
 Test on both Windows laptops with exact editor version and final standalone build. Store date, tester, commit, scene, steps, expected/actual, pass/fail/not run and evidence path. Severity: blocker (cannot build/finish), major (core functionality broken), minor (polish). No invented results.
 
 | ID | Steps | Expected |
@@ -36,7 +37,7 @@ Test on both Windows laptops with exact editor version and final standalone buil
 | TEST-V01 | Move, fire, attack, receive damage | Locomotion/action animation, feedback and VFX visible |
 | TEST-U01 | Compare HUD to actual counts, test all menus | Accurate UI, usable pause/restart/quit |
 | TEST-A01 | Move near sound sources, change volume, pause | Spatial audio and volume behave as intended |
-| TEST-C01 | Inspect component boundaries, ScriptableObjects, interfaces/events and meaningful commits. Both students explain core code and NPC transitions | Single-purpose components, configuration assets and event wiring verified. Student-authored gameplay/NPC code; explainable, attributed, reviewed source |
+| TEST-C01 | Inspect component boundaries, ScriptableObjects, interfaces/events and meaningful commits. Both students explain core code and NPC transitions | Single-purpose components, configuration assets and event wiring verified. Reviewed gameplay and NPC source with student and AI contributions identified |
 | TEST-B01 | Build Windows x64 with approved scenes; launch outside Editor | Build succeeds; no missing dependencies |
 | TEST-B02 | Full standalone playthrough on both PCs | Start-to-victory and defeat/restart pass |
 | TEST-B03 | Profile representative worst scene; inspect console/logs | Record FPS/frame time/memory; no unresolved errors/blockers |
@@ -56,6 +57,6 @@ Test ID | Evidence source | Date | Tester | Commit | Editor/build | Steps | Expe
 |---|---|---|
 | TEST-AI06 | Test cone, occlusion raycast and hearing independently for both NPC types; observe each of their five states | Both combine all three sensors with distinct priorities; no tracking through walls by vision |
 | TEST-AI07 | Repeat routes around obstacles, doors and narrow passages; observe animation during locomotion | Correct paths and recovery, no stuck agents during tests, blend speed follows agent velocity |
-| TEST-C02 | Review student-authored gameplay commits and explain decisions in live rehearsal | Both students can explain their contributions; no AI-authored graded gameplay |
+| TEST-C02 | Compare gameplay and NPC changes with contribution records. Have both students explain decisions and demonstrate how to test the code | Both students understand, explain and can test the implementation. AI work is clearly attributed |
 | TEST-D01 | Verify instructor approval for shared submission and announced deadline | Review dated student confirmation in PROGRESS.md against RUBRIC.md, record reviewer, source, date, joint scope and exact deadline. No written evidence assumed. PENDING EVIDENCE until recorded |
 | TEST-D02 | Review task links, academic boundaries, root hashes and rubric weights | Shared instructions match, ten weights total 100, no missing mappings |

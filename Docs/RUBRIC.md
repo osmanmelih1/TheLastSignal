@@ -12,7 +12,7 @@ Source: CSE 4213 Game Programming — Final Project Rubric, 30 Nov 2026, 7 pages
 | UI and HUD / 5 | 7 | Event-driven HUD, world-space elements such as interaction prompts or NPC health bars, readable menus | Health/ammo/objective events, world-space prompts; TEST-U01 |
 | Animation and visual feedback / 5 | 8 | Humanoid/rigged characters; Animator idle/walk/run blend trees and action states; VFX, hit feedback and careful post-processing | Player and NPC rigs, velocity blend, attack/hit actions; TEST-V01 |
 | Audio / 6 | 5 | Music and spatial 3D audio for NPCs and environment; menu volume control | Music, spatial footsteps/creature/environment sounds, mixer; TEST-A01 |
-| Code architecture / 6 | 7 | Small single-purpose components, no god class, ScriptableObjects, events/interfaces, meaningful Git commits | Component design, config SOs, event-driven UI, student-authored code; TEST-C01, TEST-C02 |
+| Code architecture / 6 | 7 | Small single-purpose components, no god class, ScriptableObjects, events/interfaces, meaningful Git commits | Component design, config SOs, event-driven UI, documented student and AI contributions; TEST-C01, TEST-C02 |
 | Build, stability and performance / 6 | 5 | Standalone runs without crashes or Console errors; stable frame rate checked using Profiler | Windows build on both PCs, profiler capture, clean logs; TEST-B01–TEST-B03 |
 | Total | 100 | | All criteria remain untested until evidence exists |
 
@@ -25,11 +25,13 @@ Excellent = 100% of criterion points; Good = 75%; Basic = 40%; Missing = 0%. Exc
 - Gameplay video 2–3 minutes showing all features to be graded; features absent from both video and demo are not graded.
 - README with controls, chosen track, features mapped to criteria and credits for every third-party asset.
 - Live demo in final week, including code questions.
-- Third-party art, audio and fonts allowed if credited. Complete game templates/kits not allowed. Tutorial/AI-generated code only if understood; gameplay code, especially NPC/AI logic, must be written by students. Use AI for teaching, review, diagnostics and tests rather than authoring graded gameplay code.
+- Third-party art, audio and fonts allowed if credited. Complete game templates/kits not allowed. The team's page 7 summary requires understanding tutorial and AI-generated code and assigns gameplay code, especially NPC/AI logic, to students. See the separately reported instructor permission below.
 - Page 1 describes one original game per student. The PDF does not establish the joint exception, deadline or late policy.
 
 ## Separate course decisions
 STUDENT-CONFIRMED by Osman (2026-12-18): the instructor approved joint submission by Osman and Hayrunisa. The official deadline is 27 December 2026. No written confirmation claimed. TEST-D01 remains pending evidence review. Submission channel, exact time and late policy remain open.
+
+**AI development policy (2026-12-18, STUDENT-CONFIRMED by Osman).** Osman reports that the instructor permits AI to write and modify gameplay and NPC code directly and perform Unity integration. Written confirmation has not been verified. The project owner approved this workflow under AGENTS.md and AI_WORKFLOW.md. Both students must understand, explain and be able to test the code and disclose AI contributions. The rubric criteria and weights remain unchanged.
 
 ## Evidence register
 For each criterion: page, owner, commit, scene, test IDs, actual result, screenshot/video timestamp, demo explanation, unresolved issues. Status: NOT TESTED for all. Joint permission: STUDENT-CONFIRMED. Core release gate requires evidence and confirmed submission arrangement.
