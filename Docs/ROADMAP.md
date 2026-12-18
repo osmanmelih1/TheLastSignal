@@ -1,6 +1,6 @@
 # Active roadmap — December 2026
 
-Finish both editions as early as possible. STUDENT-CONFIRMED by Osman (2026-12-18): the instructor approved joint submission by Osman and Hayrunisa. The official deadline is 27 December 2026. All earlier dates are provisional targets. Advance immediately after acceptance, including early submission when ready. Parallelize independent work on separate owned paths. Keep one AI writer and coordinate shared integration. Never trade mandatory evidence, licensing or student authorship for a date.
+Finish both editions as early as possible. STUDENT-CONFIRMED by Osman (2026-12-18): the instructor approved joint submission by Osman and Hayrunisa. The official deadline is 27 December 2026. All earlier dates are provisional targets. Advance immediately after acceptance, including early submission when ready. Parallelize independent work on separate owned paths. Keep one AI writer and coordinate shared integration. Preserve mandatory evidence, licensing, accurate attribution and student understanding even under deadline pressure.
 
 | December | Osman | Hayrunisa | Joint acceptance |
 |---|---|---|---|
@@ -40,4 +40,4 @@ Relative days; not a calendar commitment. Confirm actual submission deadline bef
 ### Gates
 G0: clean shared repo, matching Unity version, both PCs open/build, LFS transfer proven, MCP permissions verified or fallback accepted. G1: player/camera sandbox. G2: distinct NPCs and interaction. G3: full loop. G4: all verified rubric criteria pass, students can explain code, standalone tested, credits/readme/video. Tag actual tested commit only; keep separate build copy. G5: all Enhanced features integrated and regression-tested. If time is insufficient, submit the tested Core, keep unfinished Enhanced work separate, do not remove features from the ultimate design.
 
-Day 1 academic gate: confirm instructor permission for a joint submission and actual deadline. All gameplay/NPC work in the table is personally written by the assigned student. Night tasks never author gameplay logic. Dates are targets, not guarantees.
+Day 1 academic gate: confirm instructor permission for a joint submission and actual deadline. For current gameplay and NPC authorship rules and pilot limits, see AI_WORKFLOW.md and NIGHT_TASKS.md. Dates are targets, not guarantees.

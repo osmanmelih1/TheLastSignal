@@ -13,4 +13,4 @@ Read agent report and logs; inspect status/diff/untracked paths; check no unexpe
 ## Report template
 Task/base/branch; start/finish; files changed; commands/tests and observed output; pass/fail/not run; quotas/permission stops; known issues; rollback instructions; recommended next step. Do not mark task complete solely from agent self-report.
 
-Academic boundary: no unattended generation or modification of gameplay/NPC logic. Students must personally write it during supervised work. Overnight tasks are analysis, logs, test support, documentation and approved non-gameplay tooling only. No student authorship claims for AI-written work.
+The AI development policy does not expand the current pilot. Overnight tasks remain limited to analysis, logs, test support, documentation and approved non-gameplay tooling. No unattended gameplay or NPC edits are authorized by this pilot. Record AI contributions separately from student work under AI_WORKFLOW.md.

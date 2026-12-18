@@ -1,7 +1,7 @@
 # Progress — 2026-12-18
 
 ## VERIFIED — local repository inspection
-- Unity 6000.3.30f1, URP 17.3.0, Input System 1.20.1, AI Navigation 2.0.17 and Unity MCP 10.3.1-beta.13. See TECHNICAL_DESIGN.md for sources and pending Cinemachine work.
+- Unity 6000.3.30f1, URP 17.3.0, Input System 1.20.1, AI Navigation 2.0.17 and Unity MCP 10.3.1-beta.13. Cinemachine 3.1.8 is installed locally. See TECHNICAL_DESIGN.md for sources. TEST-S07 compilation check NOT RUN.
 - Local checkpoints after prefab cleanup (no remote refresh):
   - main: 505464896af550ac4060b8cafc852094b69ec753
   - dev/osman: 62f29bf9df8c853bff87cb61645a57180590003a
@@ -18,6 +18,147 @@
 
 ## Decisions and pending evidence
 STUDENT-CONFIRMED by Osman (2026-12-18): the instructor approved joint submission by Osman and Hayrunisa. The official deadline is 27 December 2026. No written instructor evidence claimed. See RUBRIC.md and TEST-D01.
-Production gameplay has not started. Asset selection/import incomplete. Real LFS binary and complex dependency transfers, final builds, performance and rubric acceptance remain unverified. Automatic GEMINI.md discovery and unattended automation unverified. Next: TASK-S06 and TASK-S09 alongside independent preparation.
+
+TASK-S04 (2026-12-18, Osman, dev/osman, base ada2c93) — Osman reports instructor permission for AI to write and edit gameplay and NPC code and integrate it in Unity. Written confirmation has not been verified. See RUBRIC.md for the source distinction. Codex updated the shared instructions and related documentation only. No gameplay or Unity changes in this task.
+
+TASK-P01 / CORE 04 (2026-12-18, Osman, dev/osman, base ada2c93) — Codex implemented PlayerMotor.cs, PlayerCamera.cs, Player.prefab and the GameplaySandbox integration (Cinemachine 3.1.8 CinemachineCamera + ThirdPersonFollow with obstacle avoidance; test ramp 15°, step, wall, obstacle). Evidence, kept separate:
+- AI-REPORTED (Codex): 28/28 automated behavior tests passed; Unity Console 0 errors, 0 warnings. Not independently re-run.
+- TEAM-REPORTED (Osman): basic play with physical keyboard and mouse verified; BUG-P01 (edge sticking without input) fixed and retested.
+- VERIFIED (Claude Code independent read-only review): code, prefab and scene diff inspected; active scene GameplaySandbox not dirty; Console showed no script errors (one MCP-for-Unity WebSocket log only). Verdict APPROVED WITH MINOR ISSUES. No Play Mode or tests run by the reviewer.
+- Open: BUG-P02 deferred; TEST-P02 wall/corner/narrow-corridor subcases PENDING EVIDENCE; TEST-P03 open until GameSession exists. Review follow-ups recorded in TASKS.md.
+
+Core player controller exists; remaining production gameplay has not started. Asset selection/import incomplete. Real LFS binary and complex dependency transfers, final builds, performance and rubric acceptance remain unverified. Automatic GEMINI.md discovery and unattended automation unverified. Next: TASK-S06 and TASK-S09 alongside independent preparation.
 
 Update after each task: date, owner, branch/commit, completed work, evidence, blockers, next task. Do not overwrite Hayrunisa's independent setup report.
+
+## TASK-P02 / CORE 05–07 — 2026-12-18
+
+Osman owns the task and approved scope and testing on dev/osman, clean base `996ce8f`. Codex authored the implementation, Unity integration and checks below. Student review, physical input and independent replication remain pending. No commit. Rollback point is the base above. Isolate this task's diff, revert only its three modified Unity files and task notes, and remove only its newly introduced files with their matching metadata after approval.
+
+Under `Assets/_Game`, Codex added Combat (Health, IDamageable, Weapon, SandboxTarget), Player (Inventory, PlayerAim, PlayerActions), Interaction (IInteractable, Interactor, Pickup) and Config (WeaponConfig, PickupConfig) scripts. PlayerCamera gates input before PlayerActions. PlayerMotor and input bindings are unchanged. Player.prefab uses a single ammo pool and camera-centre targeting with a second line of sight from CameraTarget. GameplaySandbox adds Target_Clear, Target_BehindWall and three trigger prefabs from Prefabs/Interactables. Config assets are CoreWeapon, Ammo, HealthKit and Fuse.
+
+### AI-REPORTED evidence
+
+Unity 6000.3.30f1 Windows Editor, GameplaySandbox. Local MCP `refresh_unity`, `manage_editor` play/stop, in-memory `execute_code` assertions and virtual Input System mouse/keyboard, `read_console`. The observations below are the evidence record. No persistent test runner or standalone build. Some checks repositioned colliders during play only. A first wall probe hit Player and skipped firing. The corrected run used PlayerAim and checked each shot separately. The final pass used the saved placement.
+
+| Check | Observed |
+|---|---|
+| I01, REV-P02 PASS | Escape and reacquire plus hold left 12 rounds. Four subsequent clicks gave 75, 50, 25, 0 HP, 8 rounds and one target deactivation. Immediate second shot rejected, firing after 0.30 s accepted. Test_Wall and player-side cover blocked damage. Empty pool stayed at 0. |
+| I02 partial | Short E ignored, held E granted 8 rounds once. Kit retained at full HP, H healed 90 to 100 and 50 to 85. Ammo and kit caps 60 and 3. Duplicate fuse rejected. Bottle pickup NOT RUN. |
+| I03 partial | Interactor accepted pickups at 2 m forward, refused at 4 m and behind camera-side or player-side cover. All three saved placements reachable from spawn. Bottle throw/impact, door and generator prerequisites NOT RUN. These systems are outside this slice. |
+| I04 PASS | Damage and healing emitted 40, 45, 100, 0 from 50 HP. Repeat lethal damage and healing after death rejected, one death event. Dead player could not shoot, interact or use kits. |
+| P01 PASS | Walk 3.5 m/s, run 6 m/s, release to zero, jump about 1.20 m and land on flat ground and the 15° ramp. Existing BUG-P02 edge case NOT RUN. |
+| P02 PASS for tested geometry | Mouse orbit by wall, corner and 2 m opening. No blocked camera-to-target segments over 637, 672 and 967 frames respectively, yaw error below 0.001°, camera returned to 4 m. No production door tested. P03 NOT RUN pending GameSession. |
+
+Script compilation succeeded. A pre-existing MCP WebSocket warning recurred on reload. Final Console had zero errors and warnings. The cleanup helper initially looked up an inactive target. Both synthetic devices were verified and removed by ID. Play Mode off, scene saved and clean. Inspected `git status --short --branch --untracked-files=all`, `git diff --stat` and `git diff --check`. Unity's empty serialized name fields have trailing spaces. Preserve generated YAML. Next, student review and physical retest, then TASK-N01. Retain outstanding shared test cases for later integration.
+
+## TASK-P02 / CORE 07.2 Gameplay Test HUD — 2026-12-18
+
+Osman approved scope, MCP scene edits, Play Mode and regression tests on dev/osman (uncommitted, on top of CORE 05–07). Claude Code authored. Temporary sandbox HUD only, not TASK-U01.
+
+Added `UI/SandboxHud`, `UI/WorldHealthBar`, `UI/HudFactory` (code-built uGUI, legacy built-in font, no TMP import) and `Combat/DamageZone`. `SandboxTarget` now flashes on hit, disables colliders, topples and then deactivates. `Weapon.OnHit(lethal)`, `Inventory.QuestItemCount` and `Inventory.OnQuestItemAdded` added. GameplaySandbox: `SandboxHUD`, `Test_DamageZone` at (3,0,-5) (10 dmg/s, floor 20 HP) and WorldHealthBar on both targets.
+
+AI-REPORTED (MCP execute_code, EditorApplication.Step, virtual keyboard with Game View focused): Target_BehindWall blocked by Test_Wall from the front, from behind 75/50/25/0 with hitmarker (red on kill), bar "DESTROYED", collider off, deactivated. Zone ticked 90→50 while inside, stopped on walking out and after teleport (fix: per-tick overlap check). Held E: hold bar 0→1, kit picked up, notification. H healed 40→75 once per press, no effect with 0 kits. Fixed initial-snapshot order bug (Health.Awake may run after sibling OnEnable). Console 0 errors/warnings. Physical mouse/keyboard retest NOT RUN.
+
+## TASK-P02 / CORE 05–07.3 checkpoint — 2026-12-19
+
+Osman, dev/osman, base `996ce8f`, uncommitted. TEAM-REPORTED (Osman, physical mouse and keyboard, Unity Editor, GameplaySandbox): 8/8 manual checks PASS: target damage and death, wall blocks shots, kill target from behind, ammo pickup, health kit pickup, damage zone, H heal and quest item (fuse) pickup.
+
+Checkpoint inspection by Claude Code (read-only): Unity Console 0 errors and 0 warnings, GameplaySandbox active and not dirty. Local AI configuration (`.codex/`, `.claude/settings.local.json`) is ignored and excluded. `git diff --check` reports only Unity-generated empty `m_Name:` trailing spaces, preserved.
+
+TASK-P02 basic mechanics recorded as DONE. Open integration tests retained: bottle pickup/throw and impact sound (TEST-I02, TEST-I03), door and generator prerequisites (TEST-I03), TEST-P03 pending GameSession, REV-P02 pause integration with TASK-G01. Next: commit approval, then TASK-N01.
+
+## TASK-N01 / CORE 08–09 SoundBus and Runner — 2026-12-19
+
+Osman approved scope, code, MCP, prefab, scene, compilation and Play Mode on dev/osman, base `6c6eb29`, uncommitted. Osman separately approved adding five layers to the shared `ProjectSettings/TagManager.asset`: 6 Player, 7 Enemy, 8 World, 9 Interactable, 10 Projectile. Collision matrix unchanged. Unity also bumped the TagManager serialized version on save. Claude Code authored.
+
+Added Audio/SoundBus (SoundKind Walk, Run, Gunshot, BottleImpact, Alarm; safe subscribe/unsubscribe), Player/PlayerNoise (footsteps from PlayerMotor state, gunshot from Weapon.OnFired), Config/NoiseConfig and Config/NpcConfig, AI/VisionSensor, AI/HearingSensor, AI/PatrolRoute, AI/RunnerBrain (Patrol, Investigate, Chase, Attack, Search, Dead), AI/AgentAnimationDriver with INpcAnimationSource (agent velocity to optional Animator Speed/Attack/Dead) and sandbox-only AI/NpcDebugLabel. PlayerMotor: `groundMask` (REV-P03) and read-only movement state (REV-P04). Assets: Config/RunnerConfig, Config/PlayerNoise, Art/Materials/M_Runner, Prefabs/Enemies/Runner (Enemy layer, NavMeshAgent, 75 HP, WorldHealthBar). Player.prefab moved to layer Player, PlayerNoise added. GameplaySandbox: NavMeshSurface `NavMesh` (render meshes, excludes Player/Enemy/Interactable/Projectile), baked data `Scenes/GameplaySandbox/NavMesh-NavMesh.asset`, `Runner_PatrolRoute` (4 waypoints north of Test_Wall), Runner at (10,0,14). Camera collision filter now ignores Player and Enemy layers.
+
+### AI-REPORTED evidence (MCP execute_code, EditorApplication.Step at 0.02 s)
+
+| Check | Observed |
+|---|---|
+| TEST-AI01 | Patrol at 2 m/s, normalized speed 0.31. Player 8 m in front seen, 8 m behind not seen (out of cone), 20 m not seen (range). Patrol to Chase on sight |
+| TEST-AI02 | Player behind Test_Wall at 8 m: in range and cone, LOS blocked. Chase to Search 0.52 s after losing sight, Search to Patrol after 6.02 s, never re-acquired |
+| TEST-AI03 | In range 3.6 s: three attacks, 15 damage each at 1.56 s intervals (0.35 s windup + 1.2 s cooldown). Dodge during windup: resolved false, no damage, back to Chase. 1.2 m through the wall: no damage, Search. Lethal: one death event, then Patrol |
+| TEST-AI06 Runner | Walk sound (r 4) at 6 m ignored, run sound (r 10) heard, Investigate at the sound point, arrive, wait 3.02 s, Patrol. Real Weapon.TryFire published a gunshot heard from 20 m outside the cone |
+| TEST-AI07 Runner partial | Path around Test_Wall complete (6 corners), reached in 3.48 s with no stalled frames. Zero speed in patrol detected as stuck after 2.02 s, then patrol continued. Door and narrow-passage routes NOT RUN |
+| Regression | Player grounded on layer Player with new mask. Camera-centre shots killed the Runner in 3 hits at 0.26 s spacing. Dead: agent and colliders off, hearing off, no reaction to later sound, visual toppled. Damage zone 85 to 65 |
+
+The first shooting attempt missed because the test aimed from the camera pivot instead of the camera, a test-script error. The corrected run is the result above. Footstep noise from real movement NOT RUN: virtual keyboard input was not processed while the Editor was in the background, so the test device was removed by ID. Physical mouse and keyboard retest NOT RUN. No Animator rig yet, so animation is limited to the velocity value. Player death has no restart until GameSession (TASK-G01). Final Console: 0 errors, 0 warnings (an earlier MCP WebSocket warning recurred after reload). Play Mode off, scene saved and clean. Next: student physical retest, review, then commit approval and TASK-N02.
+
+## TASK-N01 / CORE 08–09 checkpoint — 2026-12-19
+
+TEAM-REPORTED (Osman, physical mouse and keyboard, 9/9 PASS): patrol, chase, wall blocks sight, navigation, attack, gunshot noise, run noise, Runner death and Player/HUD regression. TASK-N01 basic mechanics recorded as DONE. Open: Animator rig and velocity blend, door and narrow-passage routes, walk-noise radius boundary with real movement, production scene integration (TEST-AI07, TEST-V01, TEST-L02). Checkpoint inspection by Claude Code: Console 0 errors and 0 warnings, GameplaySandbox saved and clean, every new asset has its .meta, the scene NavMeshSurface references `NavMesh-NavMesh.asset` by GUID. That NavMesh data is a 13 KB Unity binary file. No LFS rule covers `.asset`, so it is committed as a normal Git binary. Approved TagManager layers 6–10 included. Next: TASK-N02 Listener.
+
+## TASK-N02 / CORE 10 Listener — 2026-12-19
+
+Osman approved scope, code, MCP, prefab, scene, compilation and Play Mode on dev/osman, base `72f81dc`, uncommitted. No package or ProjectSettings change. Claude Code authored.
+
+Refactor: shared logic moved from RunnerBrain into abstract `AI/NpcBrain` with `NpcState` (Patrol, Listen, Investigate, Chase, Attack, Search, Dead). RunnerBrain keeps its behavior and serialized fields, so the Runner prefab and scene references are unchanged. `NpcDebugLabel` now works with any NpcBrain. `NpcConfig` is no longer sealed.
+
+Added `AI/ListenerBrain` and `Config/ListenerConfig`. Listener differs from Runner: hearing multiplier 2 (walk heard at 8 m), short narrow vision (7 m, 70°), slower (patrol 1.4, investigate 2.4, chase 4.5 m/s, below player sprint 6), listens 1.5 s at each waypoint, a faint sound makes it stop and face the sound, a second sound or a loud one (radius 12 m or more) sends it to investigate, a sound within 4 m starts a chase that heard sounds keep alive for 2.5 s, heavier slower attack (25 damage, 0.6 s windup, 1.6 s cooldown), 100 HP. Assets: Config/ListenerConfig, Art/Materials/M_Listener, Prefabs/Enemies/Listener (Enemy layer, NavMeshAgent, WorldHealthBar, NpcDebugLabel, AgentAnimationDriver). GameplaySandbox: `Listener_PatrolRoute` (4 waypoints south of the spawn) and Listener at (-10,0,-12). Existing NavMesh reused.
+
+### AI-REPORTED evidence (MCP execute_code, EditorApplication.Step at 0.02 s)
+
+| Check | Observed |
+|---|---|
+| TEST-AI04 | Heard walk r4 at 7 m, not 9 m; run r10 at 17.7 m, not 21 m; gunshot r25 at 39.6 m, not 51 m; bottle r15 at 25 m, not 31 m. Patrolling plus one walk sound: Listen, then Patrol after 1.50 s of silence. Two walk sounds 0.5 s apart: Investigate. Investigate arrival: Listen after 2.98 s, Patrol 1.50 s later. Walk sound at 3 m: Chase toward the sound, Search after 2.52 s, Patrol 8.02 s later, destination never nearer than 30 m to the live player. Moving run sounds kept the chase for 3 s, silence ended it after 2.22 s |
+| TEST-AI05 | Same scene, side by side: silent player 10 m ahead, Runner Chase, Listener not seeing. Walk sound about 6 m from both: Runner stayed on Patrol, Listener Listen. Bottle sound 22 m away: Listener Investigate, complete path, reached in 8.84 s, distance to the player 10.4 to 26.2 m |
+| TEST-AI06 | Listener vision: 6 m front seen, 8 m front out of range, 50° off-axis out of cone, behind Test_Wall LOS blocked. Runner vision regression: 14 m front seen, behind and through wall not seen. All seven Listener states observed |
+| TEST-AI07 partial | Listener path around Test_Wall complete, reached in 5.08 s, no stalled frames. Zero speed in patrol detected as stuck after 2.00 s, then patrol resumed. Normalized speed 0.27–0.31 patrol, 1.00 chase for both NPCs. Door and narrow-passage routes NOT RUN |
+| Attack | Listener: 25 damage per hit at 2.22 s intervals, one resolution per attack. Runner regression: 15 damage, chase speed normalized 1.00 |
+| Regression | Runner: lose sight to Search 0.52 s, Patrol 6.02 s later, walk sound at 6 m ignored, run sound gave Investigate, never entered Listen. Listener killed by 4 camera-centre shots; Dead disabled agent, colliders and hearing, visual toppled |
+
+During one run the player was teleported into the Runner's route between checks and the Runner killed it, a test-isolation error. Later checks were repeated in a fresh Play session with the other NPC disabled. Long escape and chase validation for both NPCs is deferred to the production scenes (TASK-L01/L02): the sandbox is 40 x 40 m and limited the Runner manual test. Physical mouse and keyboard retest NOT RUN. No Animator rig, so animation is limited to the velocity value. Final Console: 0 errors and 0 warnings (the known MCP WebSocket warning appeared once after reload). Play Mode off, scene saved and clean. Next: student physical retest, then commit approval.
+
+## TASK-N02 / CORE 10 checkpoint — 2026-12-19
+
+TEAM-REPORTED (Osman, physical mouse and keyboard, 8/8 PASS): patrol/listen, movement noise, gunshot noise, chase/attack, slower than Runner, death in four shots, Runner regression and Player/HUD. Limitation (TEAM-REPORTED): the sandbox area and its few walls and obstacles did not allow full validation of complex behavior, escape, hearing-radius boundaries or navigation. TASK-N02 basic mechanics recorded as DONE. Open: production scene validation (long escape/chase, hearing boundaries, navigation), Animator rig and velocity blend, door and narrow-passage routes, real bottle throw (TEST-AI04, TEST-AI07, TEST-I03, TEST-L02, TEST-V01). Checkpoint inspection by Claude Code after the NpcBrain refactor: Runner and Listener prefabs keep their brain, config, sensor and visual references with no missing scripts. Scene instances keep their patrol routes and prefab links. Console 0 errors and 0 warnings, scene saved and clean, every new asset has its .meta. Next: TASK-G01 GameSession or bottle throwing per team priority.
+
+## TASK-G01 / CORE 11–12 GameSession and objectives — 2026-12-19
+
+Osman approved scope, code, MCP, prefab, sandbox, compilation and Play Mode on dev/osman, base `6c10653`, uncommitted. No package, ProjectSettings or production scene change. Claude Code authored.
+
+Added `Game/GameSession` (Playing, Paused, Won, Lost; Escape pause/resume, R restart when not playing, time scale, AudioListener pause, player input and cursor; Won and Lost are final; restart reloads the scene, through the editor API when the scene is not in Build Settings; optional player spawn), `Config/ObjectiveSequence` asset type, `Game/ObjectiveSystem` (ordered CollectItem, Event and Survive steps, each completes once, last step wins the session, timer only while playing), `Interaction/ObjectiveSwitch` (generator, radio: item, prerequisite and order checks, optional SoundBus noise), `Interaction/Door` (item, power and order checks, carving NavMeshObstacle until opened) and temporary `UI/SessionHud` (objective, survival timer, Paused, Game Over and Victory overlays, keyboard hints). `PlayerCamera.EscapeReleasesCursor` and `SetYaw`, `PlayerMotor.Teleport` (REV-P02, REV-P05).
+
+GameplaySandbox: `GameSystems` (GameSession, ObjectiveSystem, PlayerSpawn), `SessionHUD`, `ObjectiveLoop` with `Objective_Generator` (needs fuse, alarm noise 35 m), `ServiceRoom` (World-layer walls, 2 m doorway, `ServiceDoor` needs power) and `Objective_Radio` (needs power, noise 30 m). `Config/SandboxObjectives`: fuse, generator, service door, radio, survive 30 s. NavMesh rebaked into the existing asset, GUID unchanged. The first bake blocked the doorway because NavMeshSurface collects the carving obstacle; the final bake ran with the obstacle disabled. Scene YAML was reordered on save; no object was removed.
+
+### AI-REPORTED evidence (MCP execute_code, EditorApplication.Step at 0.02 s)
+
+| Check | Observed |
+|---|---|
+| TEST-G01 | Start Playing, time scale 1, objective 1/5 on HUD. Out of order: generator "Not yet", door "Locked - no power", radio "No power". Fuse completed step 1. Teleport to the generator and real Interactor aim activated it; both NPCs switched to Investigate on the alarm. Radio before the door refused. Door opened, path to the room changed from partial to complete. Radio started the 30 s survival. Steps started 1–4, completed 0–3, repeat activations and reports ignored |
+| TEST-P03 (API) | Pause: time scale 0, timer 29.48 unchanged over 100 frames, Runner and Listener did not move, firing refused, cursor unlocked and visible, PAUSED overlay, audio paused. Resume restored time scale, timer and audio. Two restarts: one scene, one player, one session, one HUD, objectives at step 0, HP 100, ammo 12, fuse back, door closed, generator off, NPCs patrolling |
+| TEST-G03 | Timer reached zero after 1424 frames: Won once, time scale 0, victory overlay. Later lethal damage: state stayed Won, Lose and a second Win refused |
+| TEST-G02 | Runner killed the player during the timer: Lost once, one death event, timer frozen at 27.58, Game Over overlay, Win and Report refused |
+| Regression | After restart: grounded, Listener listened to a run sound, Runner chased on sight and died to 3 camera-centre shots, damage zone 100 to 80 |
+
+Escape and R were exercised through the GameSession API, not real keys: virtual input is not processed while the Editor is in the background. Physical retest NOT RUN. Production chapter integration remains open until the four scenes are merged and wired. Final Console: 0 errors and 0 warnings (the known MCP WebSocket warning appeared once after reload). Edit Mode time scale 1, scene saved and clean. Next: student physical retest, then commit approval.
+
+## TASK-G01 / CORE 11–12 checkpoint — 2026-12-19
+
+TEAM-REPORTED (Osman, physical keyboard and mouse, 12/12 PASS): HUD, objective order, fuse, generator, NPC alarm reaction, service door, radio, 30 s timer, Escape pause/resume, Victory, Game Over and clean R restart from both outcomes. TASK-G01 sandbox basic mechanics recorded as DONE. REV-P02 closed after the physical Escape check. Open: integration in the four production scenes, final menus (TASK-U01) and standalone build tests (TEST-B01, TEST-B02). Checkpoint inspection by Claude Code: Console 0 errors and 0 warnings, GameplaySandbox saved and clean with no missing scripts, ObjectiveSystem references SandboxObjectives, Runner and Listener instances keep their prefab links, the door obstacle is enabled, the NavMesh asset kept GUID 23dc4057… and every new asset has its .meta. Next: merge planning with Hayrunisa's production scenes, then chapter integration.
+
+## TASK-P02 / CORE 13 Bottle pickup and throw — 2026-12-19
+
+Osman approved scope, code, MCP, prefab, sandbox, Input Actions, compilation and Play Mode on dev/osman, base `58227c8`, uncommitted. No package, ProjectSettings or production scene change. Existing layer 10 Projectile reused; collision matrix unchanged. Claude Code authored.
+
+Added `Config/ThrowableConfig` (projectile prefab, throw speed 14 m/s plus 2.5 m/s upward, cooldown 0.8 s, spawn distance, impact noise 15 m, lifetime 8 s, blocking mask), `Combat/ThrownProjectile` (Rigidbody with continuous dynamic detection, ignores the thrower's colliders, one `SoundKind.BottleImpact` SoundBus event at the first contact, then breaks) and `Player/BottleThrower` (camera-centre aim, spawn pulled back from a wall in front of the eye, spends one bottle). `Inventory` gains bottles (capacity 3), `PickupConfig` gains `Bottle`, `PlayerActions` reads the new optional `Player/Throw` action (keyboard G, no other G binding) under the existing pause, death and camera gates, `SandboxHud` shows `Bottles n/3 [G]` and notifications. Assets: Art/Materials/M_Bottle, Config/Bottle, Config/BottleThrow, Prefabs/Interactables/BottlePickup (Interactable layer, trigger) and BottleProjectile (Projectile layer). Player.prefab: BottleThrower. GameplaySandbox: BottlePickup_1–3 at x -2.25 beside the spawn.
+
+### AI-REPORTED evidence (MCP execute_code; Physics.Simulate at 0.02 s for flight, EditorApplication.Step at 0.02 s for game and NPC frames)
+
+| Check | Observed |
+|---|---|
+| TEST-I02 bottle | Start 0, throw with 0 refused. Three pickups 1, 2, 3, repeat use refused, pickups deactivated, fourth bottle refused at capacity 3. HUD `Bottles: 3/3 [G]`, three "+1 bottle" notices. Real Interactor: refused at 4.5 m, accepted at 1.5 m |
+| TEST-I03 throw | Arc: spawn y 1.65, apex 1.94, impact 11.75 m away (ServiceDoor). Downward throw landed 2.47 m from the player. Projectile on Projectile layer, collision with the player's CharacterController ignored. Immediate second throw refused (cooldown). Exactly one impact event per throw in every case, none after a further 10–25 physics steps |
+| Walls | 14 m/s and 80 m/s into Test_Wall at x -3: impact on the near face z 7.75, centre never past 7.52. Thrown 0.4 m from the wall: spawn pulled back, impact at the wall with 0.09 m shallow contact, no pass-through |
+| TEST-AI04/05 | Real throw from (6,-6): impact (-9.15,-6.03), 15.1 m from the player. Listener 8.9 m away: Investigate, complete path to the impact point, reached in 3.20 s, closest to the player 15.4 m, then Listen and Patrol. Runner 18.5 m away (outside 15 m): stayed on Patrol. Drop 4.6 m from the Runner: Runner heard, Investigate to the impact, back to Patrol; Listener 32.1 m away (outside 30 m) heard nothing |
+| Game state | Paused during flight: projectile did not move for 50 frames, no event, throw refused; resume gave one impact. After Win: in-flight bottle frozen, throw refused. After death (Lost): throw refused. Restarts: one player, one session, bottles 0, three pickups back, no projectiles, HUD reset |
+| Regression | Camera-centre shot hit Target_Clear, ammo 12 to 11 |
+
+Test notes: two early target placements hit Target_Clear instead of the wall (test geometry, repeated at x -3). Real-time frames stopped advancing while the Editor was in the background, so a first pause check was invalid and repeated with EditorApplication.Step. The Main Camera was positioned by the test script before each throw; Cinemachine did not follow scripted yaw while the Editor was unfocused. Runner and Listener were disabled only for the physics checks. Physical G key and mouse retest NOT RUN. Final Console: 0 errors and 0 warnings. Play Mode off, scene saved and clean. Next: student physical retest, then commit approval.
+
+## TASK-P02 / CORE 13 checkpoint — 2026-12-19
+
+TEAM-REPORTED (Osman, physical keyboard and mouse, 11/11 PASS): bottle pickup, HUD counter, G throw, physical arc, impact collision, inventory spend, empty inventory refusal, Runner and Listener reaction to the bottle, pause, restart and gameplay regression. Limitation (TEAM-REPORTED): both NPCs reacted, but the sandbox area and its few obstacles did not allow full measurement of reaction accuracy, detection distance or distraction effectiveness. TASK-P02 basic bottle mechanics recorded as DONE. Open: bottle distraction and NPC hearing-distance validation in the production scenes (TEST-AI04, TEST-AI05, TEST-I03, TEST-L02). Checkpoint inspection by Claude Code: Console 0 errors and 0 warnings, GameplaySandbox saved and clean, every new asset has its .meta, `Player/Throw` is the only G binding. Next: production scene integration planning.

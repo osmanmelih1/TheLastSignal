@@ -1,0 +1,30 @@
+using TheLastSignal.Player;
+using UnityEngine;
+
+namespace TheLastSignal.Config
+{
+    [CreateAssetMenu(menuName = "The Last Signal/Pickup")]
+    public sealed class PickupConfig : ScriptableObject
+    {
+        public enum Kind { Ammo, HealthKit, QuestItem, Bottle }
+
+        [SerializeField] private Kind kind;
+        [SerializeField] private string prompt;
+        [SerializeField, Min(1)] private int ammoAmount = 8;
+        [SerializeField] private string questItemId;
+
+        public string Prompt => prompt;
+
+        public bool TryGrant(Inventory inventory)
+        {
+            return kind switch
+            {
+                Kind.Ammo => inventory.TryAddAmmo(ammoAmount),
+                Kind.HealthKit => inventory.TryAddKit(),
+                Kind.QuestItem => inventory.TryAddQuestItem(questItemId),
+                Kind.Bottle => inventory.TryAddBottle(),
+                _ => false
+            };
+        }
+    }
+}

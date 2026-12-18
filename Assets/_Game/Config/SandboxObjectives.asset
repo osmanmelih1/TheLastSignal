@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 102b4675505976c48bd600a0f8d7c32e, type: 3}
+  m_Name: SandboxObjectives
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Config.ObjectiveSequence
+  steps:
+  - Id: fuse
+    Kind: 0
+    Description: Find the fuse
+    Duration: 0
+  - Id: generator
+    Kind: 1
+    Description: Restore power at the generator
+    Duration: 0
+  - Id: service_door
+    Kind: 1
+    Description: Open the service room door
+    Duration: 0
+  - Id: radio
+    Kind: 1
+    Description: Send the signal from the radio
+    Duration: 0
+  - Id: 
+    Kind: 2
+    Description: Survive until evacuation
+    Duration: 30

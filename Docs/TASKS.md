@@ -8,13 +8,13 @@ Owners are primary. Dependencies apply to integration and acceptance. Start inde
 | TASK-S03 | Both | CLI/MCP read + controlled edit | TASK-S01 | TEST-S02 (Codex edits only) | DONE / TEAM-REPORTED |
 | TASK-S04 | Both | Approve docs and rubric | TASK-S01 | TEST-D01, TEST-D02 (rubric mapping and synchronized instructions) | IN PROGRESS / STUDENT-CONFIRMED decisions |
 | TASK-S05 | Hayrunisa | Asset shortlist/registry | TASK-S04 | TEST-AS01 | TODO |
-| TASK-P01 | Osman | Player input/movement/camera | TASK-S04, TASK-S09 | TEST-P01, TEST-P02 | TODO |
-| TASK-P02 | Osman | Health/weapon/inventory/interaction | TASK-P01 | TEST-I01, TEST-I02, TEST-I03, TEST-I04 | TODO |
-| TASK-N01 | Osman | Sound bus and Runner | TASK-P02 | TEST-AI01, TEST-AI02, TEST-AI03, TEST-AI06, TEST-AI07 (Runner subcases) | TODO |
-| TASK-N02 | Osman | Listener and distinct hearing | TASK-N01 | TEST-AI04, TEST-AI05, TEST-AI06, TEST-AI07 (both NPCs) | TODO |
+| TASK-P01 | Osman | Player input/movement/camera | TASK-S04, TASK-S09 | TEST-P01, TEST-P02 | DONE (CORE 04) / AI-REPORTED + TEAM-REPORTED; TEST-P02 corridor subcases PENDING EVIDENCE; BUG-P02 deferred |
+| TASK-P02 | Osman | Health/weapon/inventory/interaction | TASK-P01 | TEST-I01, TEST-I02, TEST-I03, TEST-I04 | DONE (CORE 05–07.3 basic mechanics) / AI-REPORTED + TEAM-REPORTED (Osman 8/8 manual). Bottle pickup/throw DONE (CORE 13 basic mechanics) / AI-REPORTED + TEAM-REPORTED (Osman 11/11 manual, sandbox-limited). Door/generator prerequisites covered by TASK-G01. Open: bottle distraction and NPC hearing-distance validation in production scenes (TEST-AI04, TEST-AI05, TEST-I03, TEST-L02). See PROGRESS.md |
+| TASK-N01 | Osman | Sound bus and Runner | TASK-P02 | TEST-AI01, TEST-AI02, TEST-AI03, TEST-AI06, TEST-AI07 (Runner subcases) | DONE (CORE 08–09 basic mechanics) / AI-REPORTED + TEAM-REPORTED (Osman 9/9 manual). Open: Animator rig and velocity blend, door and narrow-passage routes, walk-noise radius boundary with real movement, production scene integration. See PROGRESS.md |
+| TASK-N02 | Osman | Listener and distinct hearing | TASK-N01 | TEST-AI04, TEST-AI05, TEST-AI06, TEST-AI07 (both NPCs) | DONE (CORE 10 basic mechanics) / AI-REPORTED + TEAM-REPORTED (Osman 8/8 manual, sandbox-limited). Open: production scene validation (long escape/chase, hearing boundaries, navigation), Animator rig and velocity blend, door and narrow-passage routes, real bottle throw. See PROGRESS.md |
 | TASK-L01 | Hayrunisa | City/hospital modular greybox | TASK-S04 | TEST-L01 (city and hospital) | TODO |
 | TASK-L02 | Hayrunisa | Generator/roof greybox and NavMesh | TASK-L01 | TEST-L01, TEST-L02 (all four areas, greybox navigation) | TODO |
-| TASK-G01 | Osman | Objective/state/final timer | TASK-P02, TASK-L02 | TEST-G01, TEST-G02, TEST-G03, TEST-P03 | TODO |
+| TASK-G01 | Osman | Objective/state/final timer | TASK-P02, TASK-L02 | TEST-G01, TEST-G02, TEST-G03, TEST-P03 | DONE (CORE 11–12 sandbox basic mechanics) / AI-REPORTED + TEAM-REPORTED (Osman 12/12 manual). Open: integration in the four production scenes, final menus (TASK-U01) and standalone build tests (TEST-B01, TEST-B02). See PROGRESS.md |
 | TASK-V01 | Hayrunisa | Models/rigs/animations/lighting/VFX | TASK-S05, TASK-N02 | TEST-V01, TEST-L02, TEST-AI07 | TODO |
 | TASK-U01 | Both | HUD/menu and audio | TASK-G01, TASK-V01 | TEST-U01, TEST-A01, TEST-P03 | TODO |
 | TASK-R01 | Both | Core gate, docs/build/video | TASK-S02, TASK-S04, TASK-S05, TASK-P01, TASK-P02, TASK-N01, TASK-N02, TASK-L01, TASK-L02, TASK-G01, TASK-V01, TASK-U01 | TEST-C01, TEST-C02, TEST-D01, TEST-D02, TEST-B01, TEST-B02, TEST-B03 (G0–G4, all Core functional tests, full release gate and separate tested build) | BLOCKED |
@@ -28,13 +28,24 @@ Owners are primary. Dependencies apply to integration and acceptance. Start inde
 | TASK-S06 | Both | Real binary LFS transfer, child of TASK-S02 | TASK-S01 | TEST-S01 | TODO |
 | TASK-S07 | Both | Bidirectional basic prefab record | TASK-S01 | TEST-S05 | DONE / TEAM-REPORTED |
 | TASK-S08 | Both | Complex dependency transfer | TASK-S01 | TEST-S06 | TODO |
-| TASK-S09 | Osman | Select compatible Cinemachine and obtain approval before installation | TASK-S01 | TEST-S07 | TODO / missing |
+| TASK-S09 | Osman | Verify Cinemachine compatibility, installation approval and compilation | TASK-S01 | TEST-S07 | PARTIAL / 3.1.8 installed locally, approval and compile evidence pending |
 | TASK-S10 | Hayrunisa | Optional automatic GEMINI.md discovery | — | TEST-S08 | TODO |
 | TASK-S11 | Both | Optional supervised night pilot | — | TEST-S09 | TODO |
 
 Count the binary result once under TASK-S02. Complex transfers require their own evidence before relying on shared dependencies. Manual workflows allow production without TASK-S10 or TASK-S11. See ROADMAP.md for the Core checkpoint.
 
+## Deferred follow-ups from CORE 04 review (2026-12-18)
+| ID | Severity | Finding | Target task |
+|---|---|---|---|
+| BUG-P02 | LOW (deferred) | Held W keeps the player on a ramp edge; falls on release. Root cause unverified. Hypothesis: `climbing` check (PlayerMotor.cs:76) fires while walking uphill along a sloped edge (velocity.y > 0, edge normal tilted downhill). Verify with per-frame logs of supported/climbing/edgeNormal/velocity.y | Retest before TASK-R01; fix with TASK-L02 ramps |
+| REV-P01 | MEDIUM | Ground stick 2 m/s loses contact on descents steeper than ~18° sprinting / ~30° walking; jump input may drop | Before TASK-L02 level slopes |
+| REV-P02 | MEDIUM | RESOLVED in CORE 11–12 (AI-REPORTED): GameSession owns Escape for pause (`PlayerCamera.EscapeReleasesCursor` off), pause disables player input and frees the cursor, resume locks it again. Physical Escape pause/resume TEAM-REPORTED PASS | CLOSED |
+| REV-P03 | LOW | RESOLVED in CORE 08–09 (AI-REPORTED): PlayerMotor `groundMask` excludes Player, Enemy and Projectile layers. Player prefab on layer Player, Runner on Enemy | Physical slope retest with TASK-L02 |
+| REV-P04 | LOW | RESOLVED in CORE 08–09: PlayerMotor exposes IsGrounded, PlanarVelocity, PlanarSpeed, IsSprinting. Used by PlayerNoise | Animation use with TASK-V01 |
+| REV-P05 | LOW | RESOLVED in CORE 11–12: `PlayerMotor.Teleport(position, yaw)` and `PlayerCamera.SetYaw`; restart reloads the scene | Checkpoints if added later |
+| REV-P06 | LOW | No terminal fall speed; Escape/click read from devices, not rebindable actions | TASK-U01 (optional) |
+
 ## Work item template
 ID / owner / branch / permitted paths / dependencies / acceptance tests / rollback point / status / commit / test evidence / blockers. Use small tasks (one outcome), never let agents claim DONE without evidence.
 
-All gameplay/NPC implementation tasks are student-authored. AI assists with learning, review, and permitted tests, not implementation.
+AI may implement explicitly approved gameplay and NPC tasks under AI_WORKFLOW.md. Record AI contributions, student review and test evidence separately.
