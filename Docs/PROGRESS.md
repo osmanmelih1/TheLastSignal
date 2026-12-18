@@ -171,4 +171,30 @@ VERIFIED (git inspection): only conflict was the expected add/add folder meta, r
 
 TEAM-REPORTED (Hayrunisa, L01/L02): greybox scenes ForgottenCity, SilentHospital, Awakening and LastSignal with Environment prefabs and Greybox materials; one NavMeshSurface per scene (Humanoid r0.5 h2 step 0.75 slope 45), one island per scene, 40/40 technical route checks PathComplete. Integration risks from her commit: door jambs cut by 0.06–0.13 m for r0.40/0.45 agents, lamp pole clearance 0.43 m below the Listener radius 0.45 m, carving door obstacles must be excluded before rebake. Environment objects use layer Default, not World.
 
-NOT RUN: Unity compile and Console on integration/core, Play Mode, TEST-L01, TEST-L02 and real Player, Runner and Listener tests in the four scenes. Next: open integration/core in Unity, verify Console and missing references, then push approval.
+NOT RUN: Unity compile and Console on integration/core, Play Mode, TEST-L01, TEST-L02 and real Player, Runner and Listener tests in the four scenes. Next: open integration/core in Unity, verify Console and missing references, then push approval. (Compile, Console and sandbox regression covered by CORE 14.3–14.4 below.)
+
+## CORE 14.3–14.5 integration/core checkpoint — 2026-12-19
+
+Base `745d20c`, worktree `TLS-integration`. Osman approved the scope, Play Mode, the documentation commit and the push of `integration/core`. Claude Code authored. No gameplay, asset, scene or NavMesh change; no production scene saved.
+
+VERIFIED (Claude Code via local Unity MCP, read-only scene inspection): MCP instance `TLS-integration@c307a127`, project root `C:/UnityProjects/TLS-integration`, Unity 6000.3.30f1. No compilation errors. Awakening (744 objects), ForgottenCity (828), SilentHospital (609), LastSignal (754) and GameplaySandbox (62): 0 missing scripts, 0 missing prefabs, 0 null materials, 0 error shaders, 0 broken object references. Each scene has one NavMeshSurface with NavMesh data assigned and a non-empty triangulation. No scene was left dirty.
+
+Console warning (open, harmless, not changed): `Main Object Name 'NavMesh' does not match filename 'NavMesh-NavMesh'` for the baked `NavMesh-NavMesh.asset` files in the five scene folders. Renaming would touch baked assets and needs owner approval.
+
+AI-REPORTED (CORE 14.3, GameplaySandbox Play Mode, Claude Code via MCP `EditorApplication.Step` and API calls; the Editor stopped advancing frames in the background):
+
+| Area | Observed |
+|---|---|
+| Player | Grounded after spawn and restart; 30 damage, heal 10, health kit pickup and use, ammo pickup 11 to 19 |
+| Combat / Runner | Runner saw the teleported player, Chase then Attack, 15 damage per hit. Killed from 8.3 m in 3 hits (75, 50, 25, 0; lethal flag once). Dead: agent, collider and hearing off, later gunshot ignored |
+| Listener | Run sound gave Listen, then Patrol (faint-sound design; second sound needed for Investigate) |
+| Bottle | Three pickups to 3/3, pickups deactivated; throw accepted, immediate second throw refused (cooldown); one BottleImpact event, radius 15, 0.38 s after the throw |
+| GameSession | Pause sets timeScale 0, Resume 1; player death gives Lost; Win gives Won, Pause and Lose refused after Win; Restart restores Playing, timeScale 1, bottles 0, Runner on Patrol |
+
+Limitations: aim used a scripted Main Camera `LookAt`; Cinemachine did not follow scripted yaw in the background. In the bottle test the `OnThrown` callback did not return the projectile reference to the test script, so the spawned projectile is evidenced only by the impact sound event, not by inspecting the object. A temporary `EditorApplication.update` hook was registered and removed before leaving Play Mode. Final Console: 0 errors, 0 warnings. GameplaySandbox open and clean, Play Mode off.
+
+TEAM-REPORTED (CORE 14.4, Osman, physical keyboard and mouse, GameplaySandbox on integration/core): 8/8 PASS.
+
+Git (CORE 14.5): `EditorBuildSettings.asset`, `ProjectSettings.asset` and `ShaderGraphSettings.asset` showed as modified after Unity opened the worktree. Identical to HEAD after removing CR bytes (SHA-256 compare), so line endings only; restored to HEAD. Afterwards Unity rewrote `Assets/Settings/Mobile_RPAsset.asset` (URP asset version 12 to 13, added `m_ReflectionProbeAtlas` and `m_AllowPostProcessAlphaOutput`, removed `m_UseLegacyLightmaps`). This is a real content change from the URP template asset upgrade; left uncommitted and not reverted, pending team decision.
+
+Open: TEST-L01, TEST-L02, real Player, Runner and Listener tests and bottle distraction in the four production scenes; no gameplay objects are placed there yet.
