@@ -200,3 +200,18 @@ Git (CORE 14.5): `EditorBuildSettings.asset`, `ProjectSettings.asset` and `Shade
 Decision (CORE 14.6, Osman approved): keep the `Mobile_RPAsset.asset` change. VERIFIED read-only: URP 17.3.0 `UniversalRenderPipelineAsset` migration 12 to 13 only bumps the version and marks the asset dirty; new fields carry defaults and the removed `m_UseLegacyLightmaps` is no longer a serialized field. `PC_RPAsset` was already version 13 with the same field set. Windows default quality (PC) and the Graphics default pipeline use `PC_RPAsset`, so the Windows build is unaffected. Reverting would make Unity reapply the upgrade on every open.
 
 Open: TEST-L01, TEST-L02, real Player, Runner and Listener tests and bottle distraction in the four production scenes; no gameplay objects are placed there yet.
+
+## TASK-S06 / TASK-S08 two-way LFS and nested prefab transfer — 2026-12-19
+
+Test branch `test/lfs-transfer` (not merged; test assets are not in `integration/core`). Two computers: Osman's PC (worktree `TLS-integration`) and Hayrunisa's PC. Osman approved the scope and this documentation commit. Claude Code ran the checks on Osman's PC.
+
+Test package under `Assets/_Test/Transfer/`: `T_Transfer_Checker.png` (LFS, GUID `3c0093b17fe202045a4149a9ad83de94`), `SM_Transfer.obj` (LFS, OID `8d1a83b56cf8491f19f4089c03bd91b4023611a407b07f50099411d4f1b30346`), `M_Transfer.mat` (URP/Lit, Base Map = the PNG), `P_Transfer_Child.prefab` (OBJ mesh + material) and `P_Transfer_Parent.prefab` (two nested Child instances), with all `.meta` files.
+
+- Forward, Osman to Hayrunisa: commit `7a57be5` (Osman). VERIFIED on Osman's PC: pushed, `origin/test/lfs-transfer` = `7a57be5`, no LFS objects left to push, PNG OID `01c54973304c1598ec51c8d0cdd9d262acf51d020bf5733ec87e69d479a131c4`. TEAM-REPORTED (Hayrunisa): received and checked on her PC.
+- Reverse, Hayrunisa to Osman: commit `87b7165` (Hayrunisa) changes one pixel of the PNG. VERIFIED on Osman's PC (Unity Editor closed): fetch, fast-forward only `7a57be5..87b7165`, `git lfs pull`. Only the PNG changed. SHA-256 of hydrated bytes = LFS OID = `02f2db0b3d4dbbb243ccd3c7b6fb157a12c25de3700b2a9fac3542574f2327ea`. GUID unchanged. 256x256 RGBA8. Pixel compare against the previous file (stdlib PNG decoder): exactly one changed pixel, file top-left (0,0) red 200 to 201 (Unity texture coordinates start bottom-left, where the value is still 200). OBJ, material, prefabs and all `.meta` files unchanged.
+- Unity (VERIFIED, Claude Code via local MCP, temporary unsaved `PrefabUtility.LoadPrefabContents` preview, then unloaded): PNG imported at 256x256 with GUID kept. Parent holds `Child_0` and `Child_1`, both linked to `P_Transfer_Child.prefab`, mesh from `SM_Transfer.obj`, material `M_Transfer` on `Universal Render Pipeline/Lit` with Base Map `T_Transfer_Checker.png`. 0 missing references or scripts, no unsupported (pink) shader, Console 0 errors and 0 warnings. GameplaySandbox not dirty. Git clean afterwards.
+- Line endings: `URPProjectSettings.asset` and `ShaderGraphSettings.asset` showed as modified after Unity opened; identical to HEAD after removing CR bytes, restored to HEAD.
+
+Evidence types: Git refs and diffs, LFS pointer and `git lfs ls-files`, SHA-256 of hydrated files, pixel comparison, Unity MCP inspection and Console, team report from Hayrunisa's PC.
+
+Limitation: a small PNG and OBJ do not prove large-asset LFS performance or every file format (FBX, audio, large textures, scenes). Result: TASK-S06 / TEST-S01 PASS, TASK-S08 / TEST-S06 PASS. Test branch and Hayrunisa's worktree kept.

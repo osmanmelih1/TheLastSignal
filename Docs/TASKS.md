@@ -25,9 +25,9 @@ Owners are primary. Dependencies apply to integration and acceptance. Start inde
 | TASK-E05 | Both | Mini boss, dynamic alarm lights/music | TASK-E03, TASK-E04 | TEST-E02, TEST-E03 (encounter and dynamic alarm) | BLOCKED |
 | TASK-E06 | Hayrunisa | Intro/final, helicopter evacuation, fog/dust, enhanced audio/VFX | TASK-R01 | TEST-E03 (robust or skippable cinematics and atmosphere) | BLOCKED |
 | TASK-R02 | Both | Enhanced regression/release | TASK-E01, TASK-E02, TASK-E03, TASK-E04, TASK-E05, TASK-E06 | TEST-E01, TEST-E02, TEST-E03, TEST-E04, TEST-B01, TEST-B02, TEST-B03 (all Enhanced subcases and full Core regression on both PCs) | BLOCKED |
-| TASK-S06 | Both | Real binary LFS transfer, child of TASK-S02 | TASK-S01 | TEST-S01 | TODO |
+| TASK-S06 | Both | Real binary LFS transfer, child of TASK-S02 | TASK-S01 | TEST-S01 | DONE / VERIFIED (Osman PC) + TEAM-REPORTED (Hayrunisa PC): two-way PNG/OBJ LFS transfer, 7a57be5 and 87b7165 on test/lfs-transfer. Small files only, large-asset performance not tested. See PROGRESS.md |
 | TASK-S07 | Both | Bidirectional basic prefab record | TASK-S01 | TEST-S05 | DONE / TEAM-REPORTED |
-| TASK-S08 | Both | Complex dependency transfer | TASK-S01 | TEST-S06 | TODO |
+| TASK-S08 | Both | Complex dependency transfer | TASK-S01 | TEST-S06 | DONE / VERIFIED (Osman PC, Unity MCP) + TEAM-REPORTED (Hayrunisa PC): nested prefab, OBJ mesh, URP/Lit material and texture resolved after two-way transfer. See PROGRESS.md |
 | TASK-S09 | Osman | Verify Cinemachine compatibility, installation approval and compilation | TASK-S01 | TEST-S07 | PARTIAL / 3.1.8 installed locally, approval and compile evidence pending |
 | TASK-S10 | Hayrunisa | Optional automatic GEMINI.md discovery | — | TEST-S08 | TODO |
 | TASK-S11 | Both | Optional supervised night pilot | — | TEST-S09 | TODO |
