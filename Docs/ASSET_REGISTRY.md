@@ -14,6 +14,11 @@ Use ready models/textures/animations/audio/VFX to speed up original student-led 
 | AS09 | UI fonts/icons and VFX | TBD | TBD | TBD | TBD | TBD | Hayrunisa | Research |
 | AS10 | Enhanced Brute/mini boss, helicopter, cinematics, radio/notes, environmental storytelling, inventory icons, notifications, dynamic music/lights, fog/dust | TBD | TBD | TBD | TBD | TBD | Both | Planned after Core |
 
+## Generated content (no external asset)
+| ID | Content | Source | License | Notes |
+|---|---|---|---|---|
+| GEN-A01 | All QUALITY-05 sound effects, ambience beds, chapter music, menu theme and victory/defeat stingers | Original procedural synthesis in code: `Assets/_Game/Scripts/Audio/SoundLibrary.cs` and `Synth.cs` (AI-assisted, recorded in AI_WORKFLOW/PROGRESS) | Project-owned code; no third-party samples, recordings, downloads or packages | Generated at runtime, no audio files in the repository. AS08 (Hayrunisa) remains open for any licensed replacement audio; replacing a cue means mapping a clip to its `SoundCue`. |
+
 ## Approval checklist per candidate
 Record exact title/version, creator, source, date, current price/currency, license URL and terms, seat/redistribution/attribution restrictions, proof location (no secrets), file formats, download/import size, render pipeline, rig/avatar, animations, texture sizes, LOD/collider availability, test scene results and approval. Assess performance on weaker laptop. Test imports on separate branch, inspect package scripts and settings, fix materials only with owner approval, keep original third-party licensing files. Check Git LFS quota and tracking before committing binaries; .meta files stay in Git. Avoid giant unneeded demo scenes/textures. Reject unverified licenses or complete gameplay kits. Higgsfield credits reserved for approved optional cinematics.
 

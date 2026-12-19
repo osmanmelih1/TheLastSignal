@@ -44,6 +44,12 @@ namespace TheLastSignal.Audio
 
         public static int ListenerCount => listeners.Count;
 
+        /// <summary>
+        /// Raised after every delivered noise, for presentation only (audio playback). Observers are not hearing
+        /// listeners: they are not counted in <see cref="ListenerCount"/> and cannot change what NPCs hear.
+        /// </summary>
+        public static event Action<SoundEvent> Published;
+
         public static void Subscribe(Action<SoundEvent> listener)
         {
             if (listener != null && !listeners.Contains(listener))
@@ -76,6 +82,14 @@ namespace TheLastSignal.Audio
             }
             // The static delivery snapshot must not retain unsubscribed scene or E2E listeners.
             delivery.Clear();
+            try
+            {
+                Published?.Invoke(sound);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+            }
         }
 
         public static void Publish(Vector3 position, float radius, SoundKind kind, GameObject source) =>
@@ -87,6 +101,7 @@ namespace TheLastSignal.Audio
         {
             listeners.Clear();
             delivery.Clear();
+            Published = null;
         }
     }
 }

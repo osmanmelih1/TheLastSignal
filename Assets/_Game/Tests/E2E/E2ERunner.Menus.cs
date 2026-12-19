@@ -53,6 +53,7 @@ namespace TheLastSignal.Tests.E2E
                          menu.CreditsButton && menu.QuitButton && Cursor.visible && Cursor.lockState == CursorLockMode.None &&
                          Mathf.Approximately(Time.timeScale, 1f), "main menu ready",
                 $"selected {SelectedName}, cursor {Cursor.lockState}/{Cursor.visible}");
+            yield return MenuAudioChecks();
 
             // Settings page through the keyboard.
             float master = GameSettings.MasterVolume, music = GameSettings.MusicVolume, sfx = GameSettings.SfxVolume,
@@ -158,6 +159,7 @@ namespace TheLastSignal.Tests.E2E
             report.Check(hud.PauseMenuOpen && Selected == hud.ResumeButton.gameObject && Cursor.visible &&
                          Cursor.lockState == CursorLockMode.None && gameHud && !gameHud.Visible, "pause menu open",
                 $"selected {SelectedName}, cursor {Cursor.lockState}/{Cursor.visible}", E2EEvidence.VirtualKey);
+            PauseAudioCheck();
             yield return Press(Key.DownArrow);
             yield return Press(Key.DownArrow);
             report.Check(Selected == hud.SettingsButton.gameObject, "pause menu navigation", SelectedName, E2EEvidence.VirtualKey);
@@ -176,6 +178,7 @@ namespace TheLastSignal.Tests.E2E
             report.Check(gameHud && gameHud.Visible && Selected == null && Cursor.lockState == CursorLockMode.Locked &&
                          !Cursor.visible, "resume restores cursor lock and HUD",
                 $"cursor {Cursor.lockState}/{Cursor.visible}, selected {SelectedName}");
+            ResumeAudioCheck();
         }
 
         private void CheckEndScreen(bool won)
@@ -189,6 +192,7 @@ namespace TheLastSignal.Tests.E2E
             if (won)
                 report.Check(gameHud && gameHud.HitmarkersShown > 0 && gameHud.NotificationsShown > 0, "hitmarker and notifications shown",
                     gameHud ? $"hitmarkers {gameHud.HitmarkersShown}, notifications {gameHud.NotificationsShown}" : "no HUD");
+            EndAudioCheck(won);
         }
 
         /// <summary>Pause, choose Main Menu with the keyboard and land in the menu with play state reset.</summary>
@@ -213,6 +217,7 @@ namespace TheLastSignal.Tests.E2E
                          Cursor.lockState == CursorLockMode.None, "pause Main Menu returns to menu",
                 $"{SceneManager.GetActiveScene().name}, timeScale {Time.timeScale}, cursor {Cursor.lockState}/{Cursor.visible}",
                 E2EEvidence.VirtualKey);
+            yield return MenuReturnAudioCheck();
         }
     }
 }

@@ -181,8 +181,8 @@ namespace TheLastSignal.UI
             Text body = UiTheme.Label("Body", creditsPage,
                 "<color=#E8A33D>DESIGN, CODE AND LEVELS</color>\nHayrunisa  ·  Osman\n\n" +
                 "<color=#E8A33D>BUILT WITH</color>\nUnity 6.3 LTS  ·  Universal Render Pipeline  ·  Input System\n\n" +
-                "<color=#E8A33D>AI-ASSISTED DEVELOPMENT</color>\nClaude Code  ·  Codex  ·  Antigravity\n(contributions recorded in Docs/AI_WORKFLOW.md)\n\n" +
-                "<color=#8B8F94>Interface sounds and music are synthesised at runtime. No third-party assets.</color>",
+                "<color=#E8A33D>SOUND AND MUSIC</color>\nOriginal procedural sound design, synthesised in code at runtime\n\n" +
+                "<color=#8B8F94>No third-party art, audio or music assets.</color>",
                 24, TextAnchor.UpperLeft, UiTheme.Text);
             body.lineSpacing = 1.05f;
             UiTheme.Stretch(body.rectTransform, 40f, 40f, 110f, 110f);

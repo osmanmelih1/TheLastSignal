@@ -158,6 +158,7 @@ namespace TheLastSignal.Tests.E2E
             started = false;
             // Our explicit iterator stack must also run finally blocks on timeout, abort or Play Mode exit.
             while (steps.Count > 0) (steps.Pop() as IDisposable)?.Dispose();
+            RestoreInputSettings();
             ReleaseScene();
             npcs?.Dispose();
             input?.Dispose();
@@ -165,6 +166,39 @@ namespace TheLastSignal.Tests.E2E
             // A focusless standalone still needs another frame to process Application.Quit.
             if (!quitWhenDone || Application.isEditor)
                 Application.runInBackground = originalBackground;
+        }
+
+        private InputSettings runInputSettings;
+        private InputSettings.BackgroundBehavior savedBackground;
+#if UNITY_EDITOR
+        private InputSettings.EditorInputBehaviorInPlayMode savedEditorInput;
+#endif
+
+        // The virtual devices must not depend on which OS window has focus: an unfocused Editor would otherwise
+        // reset and disable them mid-run. Two fields of the active settings are changed for the run and put back
+        // afterwards; the settings object itself is never replaced, and the project has no InputSettings asset.
+        private void UseFocusIndependentInput()
+        {
+            runInputSettings = InputSystem.settings;
+            if (!runInputSettings) return;
+            savedBackground = runInputSettings.backgroundBehavior;
+            runInputSettings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            savedEditorInput = runInputSettings.editorInputBehaviorInPlayMode;
+            runInputSettings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+        }
+
+        private void RestoreInputSettings()
+        {
+            if (runInputSettings)
+            {
+                runInputSettings.backgroundBehavior = savedBackground;
+#if UNITY_EDITOR
+                runInputSettings.editorInputBehaviorInPlayMode = savedEditorInput;
+#endif
+            }
+            runInputSettings = null;
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -212,6 +246,7 @@ namespace TheLastSignal.Tests.E2E
             bot = new E2EPlayerBot(report);
             originalBackground = Application.runInBackground;
             originalCaptureDelta = Time.captureDeltaTime;
+            UseFocusIndependentInput();
             started = true;
             Time.captureFramerate = CaptureFramerate;
             Application.runInBackground = true;
@@ -219,7 +254,8 @@ namespace TheLastSignal.Tests.E2E
                         $"captureFramerate={CaptureFramerate}");
             report.Info("Real = observed game outcome. VirtualAction = virtual device through Player actions. " +
                         "VirtualKey = direct device read. InputBypass = scripted controls. ApiProbe = direct rule call. " +
-                        "Not covered: physical devices, animation, visuals, audio playback, HUD readability, FPS, second PC.");
+                        "Not covered: physical devices, animation, visuals, audio listening, HUD readability, FPS, second PC. " +
+                        "Input focus: virtual devices ignore OS window focus during the run (two InputSettings fields, restored after).");
             Application.logMessageReceived -= HandleStartupLog;
             foreach (string error in startupErrors)
                 report.Fail("startup console clean", error);
@@ -389,6 +425,8 @@ namespace TheLastSignal.Tests.E2E
                 if (expected == "LastSignal")
                 {
                     yield return FinalChapter();
+                    if (!aborted)
+                        yield return AudioFinalChecks();
                     if (!aborted)
                         yield return PauseToMainMenu();
                     yield break;
@@ -672,6 +710,7 @@ namespace TheLastSignal.Tests.E2E
             if (scene != "LastSignal")
                 npcs.CheckResidents(scene);
             CheckChapterInterface(scene);
+            yield return ChapterAudioChecks(scene);
             if (!session || !objectives)
             {
                 aborted = true;
@@ -1217,6 +1256,7 @@ namespace TheLastSignal.Tests.E2E
             report.Check(newSession.IsPlaying && Time.timeScale == 1f, "restart resumes play " + label);
             report.Check(objectives.CurrentIndex == 0 && (!radio || !radio.IsActivated) && (!spawner || !spawner.HasStarted),
                 "restart resets objectives " + label);
+            RestartAudioCheck(scene, label);
         }
     }
 }

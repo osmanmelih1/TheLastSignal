@@ -180,6 +180,15 @@ namespace TheLastSignal.Tests.E2E
             Check("Attack", ammo > 0 && bot.Inventory.Ammo == ammo - 1, $"LMB ammo={ammo}->{bot.Inventory.Ammo}");
         }
 
+        /// <summary>One left click on the virtual mouse (Player/Attack).</summary>
+        public IEnumerator Click()
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { buttons = 1 });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return null;
+        }
+
         public IEnumerator Bottle()
         {
             var thrower = bot.Player.GetComponent<BottleThrower>();
