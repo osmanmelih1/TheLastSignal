@@ -31,6 +31,7 @@ namespace TheLastSignal.Interaction
         private Inventory viewer;
 
         public bool IsOpen { get; private set; }
+        public string EventId => eventId;
         public event Action Opened;
 
         private void Awake()

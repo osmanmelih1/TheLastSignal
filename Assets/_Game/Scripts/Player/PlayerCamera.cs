@@ -60,6 +60,15 @@ namespace TheLastSignal.Player
                 SetCursorLocked(CanLook && !cursorReleased);
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        /// <summary>Sets the view direction, for automated test drivers (Tests/E2E) that aim like a mouse would.</summary>
+        public void SetLook(float worldYaw, float worldPitch)
+        {
+            pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, worldPitch), minPitch, maxPitch);
+            SetYaw(worldYaw);
+        }
+#endif
+
         /// <summary>Points the camera along a world yaw, for spawns and teleports.</summary>
         public void SetYaw(float worldYaw)
         {

@@ -26,6 +26,7 @@ namespace TheLastSignal.Game
 
         public bool TransitionEnabled => transitionEnabled;
         public string NextScene => nextScene;
+        public string EventId => eventId;
         /// <summary>True after the chapter was completed here, whether or not the next scene was loaded.</summary>
         public bool Reached { get; private set; }
 

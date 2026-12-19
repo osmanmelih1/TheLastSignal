@@ -45,6 +45,23 @@ namespace TheLastSignal.Player
         public float SprintSpeed => sprintSpeed;
         public LayerMask GroundMask => groundMask;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Automated test hooks (Tests/E2E). Compiled only in the Editor and development builds, so release
+        // builds read the device actions alone.
+
+        /// <summary>
+        /// Movement input from an automated test driver. When set it replaces the Player/Move action; the motor,
+        /// physics and input permission work exactly as for device input.
+        /// </summary>
+        public Vector2? ScriptedMove { get; set; }
+        /// <summary>Sprint input from an automated test driver, added to the Player/Sprint action.</summary>
+        public bool ScriptedSprint { get; set; }
+        private bool scriptedJump;
+
+        /// <summary>Presses jump once for an automated test driver; used the next time the player stands on ground.</summary>
+        public void RequestScriptedJump() => scriptedJump = true;
+#endif
+
         private void OnValidate()
         {
             gravity = Mathf.Min(gravity, -0.01f);
@@ -116,7 +133,12 @@ namespace TheLastSignal.Player
                 bool climbing = controller.velocity.y > 0f && Vector3.Dot(planarVelocity, edgeNormal) < 0f;
                 if (supported || climbing)
                 {
-                    verticalSpeed = supported && inputEnabled && jump.enabled && jump.WasPressedThisFrame()
+                    bool jumpPressed = jump.enabled && jump.WasPressedThisFrame();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    jumpPressed |= scriptedJump;
+                    scriptedJump = false;
+#endif
+                    verticalSpeed = supported && inputEnabled && jumpPressed
                         ? Mathf.Sqrt(-2f * gravity * jumpHeight)
                         : -GroundStickSpeed;
                 }
@@ -170,11 +192,18 @@ namespace TheLastSignal.Player
 
         private void UpdatePlanarVelocity(float dt)
         {
-            Vector2 input = inputEnabled ? Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f) : Vector2.zero;
+            Vector2 raw = move.ReadValue<Vector2>();
+            bool sprintHeld = sprint.IsPressed();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (ScriptedMove.HasValue)
+                raw = ScriptedMove.Value;
+            sprintHeld |= ScriptedSprint;
+#endif
+            Vector2 input = inputEnabled ? Vector2.ClampMagnitude(raw, 1f) : Vector2.zero;
             Vector3 forward = Vector3.ProjectOnPlane(cameraTarget.forward, Vector3.up).normalized;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
-            float speed = inputEnabled && sprint.IsPressed() ? sprintSpeed : walkSpeed;
-            IsSprinting = inputEnabled && sprint.IsPressed() && input.sqrMagnitude > 0.01f;
+            float speed = inputEnabled && sprintHeld ? sprintSpeed : walkSpeed;
+            IsSprinting = inputEnabled && sprintHeld && input.sqrMagnitude > 0.01f;
             Vector3 desired = (right * input.x + forward * input.y) * speed;
             float rate = desired.sqrMagnitude < planarVelocity.sqrMagnitude ? deceleration : acceleration;
             planarVelocity = Vector3.MoveTowards(planarVelocity, desired, rate * dt);

@@ -113,6 +113,15 @@ namespace TheLastSignal.AI
             }
             targetBody = target ? target.GetComponent<Collider>() : null;
 
+            // The prefabs keep the agent disabled: an agent enabled while its scene loads is created before the
+            // NavMeshSurface adds the scene's NavMesh data and logs "Failed to create agent" in builds.
+            if (!agent.enabled)
+            {
+                if (NavMesh.SamplePosition(transform.position, out NavMeshHit spawn, NavMeshSnapDistance, agent.areaMask))
+                    transform.position = spawn.position;
+                agent.enabled = true;
+            }
+
             if (!agent.isOnNavMesh)
             {
                 if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, NavMeshSnapDistance, agent.areaMask))
