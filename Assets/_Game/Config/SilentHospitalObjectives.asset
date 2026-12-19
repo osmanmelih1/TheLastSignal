@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 102b4675505976c48bd600a0f8d7c32e, type: 3}
+  m_Name: SilentHospitalObjectives
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Config.ObjectiveSequence
+  steps:
+  - Id: fh_reception
+    Kind: 1
+    Description: 'Search the reception for supplies. Walk, don''t run: something
+      here hunts by sound'
+    Duration: 0
+  - Id: fh_corridor
+    Kind: 1
+    Description: A Listener roams the corridor. Throw a bottle [G] to lure it away
+      and slip past
+    Duration: 0
+  - Id: fuse
+    Kind: 0
+    Description: Find the fuse in the upper-floor equipment room (stairs at the corridor
+      end)
+    Duration: 0
+  - Id: fh_service_door
+    Kind: 1
+    Description: 'Fit the fuse and open the service door [Hold E]'
+    Duration: 0
+  - Id: fh_service_exit
+    Kind: 1
+    Description: Leave through the service exit
+    Duration: 0
