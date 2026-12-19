@@ -12,6 +12,16 @@ namespace TheLastSignal.Interaction
 
         public string Prompt => config ? config.Prompt : string.Empty;
 
+        // Runs after GameSession restores a carried-over chapter state (execution order -50).
+        private void Start()
+        {
+            // A weapon or quest item the player already carries in is not shown again, so a backup fuse
+            // only appears when the chapter is started without one.
+            GameObject player = GameObject.FindWithTag("Player");
+            if (config && player && config.IsOwnedBy(player.GetComponent<Inventory>()))
+                gameObject.SetActive(false);
+        }
+
         public bool TryInteract(Inventory inventory)
         {
             if (consumed || !isActiveAndEnabled || !config || !inventory)

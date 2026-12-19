@@ -17,6 +17,14 @@ namespace TheLastSignal.Config
 
         public string Prompt => prompt;
 
+        /// <summary>True when the player already owns this one-of-a-kind item (quest item or weapon).</summary>
+        public bool IsOwnedBy(Inventory inventory) => inventory && kind switch
+        {
+            Kind.QuestItem => inventory.HasQuestItem(questItemId),
+            Kind.Weapon => inventory.HasWeapon,
+            _ => false
+        };
+
         public bool TryGrant(Inventory inventory)
         {
             return kind switch
