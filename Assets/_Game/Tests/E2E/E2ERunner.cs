@@ -235,12 +235,13 @@ namespace TheLastSignal.Tests.E2E
                 "full" => FullPlaythrough(),
                 "awakening-direct" => AwakeningDirect(),
                 "final" => FinalDirect(),
+                "wave-cap" => WaveCap(),
                 "all" => All(),
                 _ => null
             };
             if (body == null)
             {
-                report.Fail("scenario", $"unknown scenario '{scenario}' (use all, full, awakening-direct or final)");
+                report.Fail("scenario", $"unknown scenario '{scenario}' (use all, full, awakening-direct, final or wave-cap)");
                 aborted = true;
                 return;
             }
@@ -440,6 +441,192 @@ namespace TheLastSignal.Tests.E2E
             yield return WaitFrames(3);
             report.Check(SceneManager.GetActiveScene().name == "LastSignal", "direct Awakening completes",
                 $"active {SceneManager.GetActiveScene().name}");
+        }
+
+        // Targeted check of the LastSignal alive cap. The bot does not fight, so the cap actually fills; ApiProbe
+        // keeps the player alive and kills chosen wave NPCs so each held-entry case is reached deterministically.
+        private IEnumerator WaveCap()
+        {
+            report.Info("=== scenario wave-cap: LastSignal alive cap with held entries in play, pause, victory, defeat and restart");
+            ChapterCarryOver.Clear();
+            report.Intervention(E2EEvidence.ApiProbe, "load LastSignal directly without carry-over");
+            yield return LoadScene("LastSignal");
+            yield return EnterChapter(null);
+            if (aborted)
+                yield break;
+            string entry = lastPlayerState;
+            var session = FindFirstObjectByType<GameSession>();
+            var objectives = FindFirstObjectByType<ObjectiveSystem>();
+            var spawner = FindFirstObjectByType<EnemyWaveSpawner>();
+            report.Check(spawner && spawner.EntryCount == 8 && spawner.MaxAlive == 3, "wave cap configured",
+                spawner ? $"entries {spawner.EntryCount}, cap {spawner.MaxAlive}" : "no spawner");
+            bot.CombatEnabled = false;
+            bot.UseKits = false;
+            try
+            {
+                if (!spawner || !(TryStartWave(out IEnumerator start)))
+                    yield break;
+                yield return start;
+                if (aborted)
+                    yield break;
+                report.Intervention(E2EEvidence.ApiProbe, "keep player alive with Health.Heal while the cap is full");
+
+                // Fourth entry (Stairhouse Runner, 30 s) is due while three wave NPCs live.
+                yield return KeepAliveUntil(() => spawner.DueCount >= 4, 60f);
+                yield return KeepAliveUntil(() => false, 0.5f);
+                report.Check(spawner.DueCount == 4 && spawner.SpawnedCount == 3 && WaveAlive(spawner) == 3 &&
+                             spawner.AliveCount == 3 && spawner.SkippedCount == 0, "fourth entry waits at cap",
+                    WaveDetail(spawner));
+
+                int framesToSpawn = KillOneWaveNpc(spawner);
+                while (spawner.SpawnedCount < 4 && framesToSpawn < 10)
+                {
+                    framesToSpawn++;
+                    KeepAlive();
+                    yield return null;
+                }
+                NpcBrain newest = NewestWaveNpc(spawner);
+                GameObject stair = GameObject.Find("Marker_EnemySpawn_Wave_04_PlayerStairhouse");
+                float offset = newest && stair ? Vector3.Distance(newest.transform.position, stair.transform.position) : float.PositiveInfinity;
+                report.Check(spawner.SpawnedCount == 4 && WaveAlive(spawner) == 3 && framesToSpawn <= 2 && offset < 2f,
+                    "held entry spawns after a death", $"{framesToSpawn} frames, {offset:F1} m from Stairhouse, {WaveDetail(spawner)}",
+                    E2EEvidence.ApiProbe);
+
+                // Fifth entry (42 s) held, then paused: a death in pause must not release it until resume.
+                yield return KeepAliveUntil(() => spawner.DueCount >= 5, 30f);
+                yield return KeepAliveUntil(() => false, 0.5f);
+                report.Check(spawner.DueCount == 5 && spawner.SpawnedCount == 4 && WaveAlive(spawner) == 3,
+                    "fifth entry waits at cap", WaveDetail(spawner));
+                yield return input.Tap(Key.Escape);
+                float elapsed = spawner.Elapsed;
+                KillOneWaveNpc(spawner);
+                for (int i = 0; i < 60; i++)
+                    yield return null;
+                report.Check(session.State == GameState.Paused && spawner.SpawnedCount == 4 &&
+                             Mathf.Approximately(elapsed, spawner.Elapsed), "held entry stays held in pause",
+                    $"{session.State}, elapsed {elapsed:F2} -> {spawner.Elapsed:F2}, {WaveDetail(spawner)}", E2EEvidence.ApiProbe);
+                yield return input.Tap(Key.Escape);
+                int resumeFrames = 0;
+                while (spawner.SpawnedCount < 5 && resumeFrames < 10)
+                {
+                    resumeFrames++;
+                    KeepAlive();
+                    yield return null;
+                }
+                report.Check(session.IsPlaying && spawner.SpawnedCount == 5 && WaveAlive(spawner) == 3,
+                    "held entry spawns on resume", $"{resumeFrames} frames, {WaveDetail(spawner)}", E2EEvidence.VirtualKey);
+
+                // Timer end with entries 6-8 held: victory is final and the held entries never spawn.
+                yield return KeepAliveUntil(() => session.IsOver, 70f);
+                int heldAtEnd = spawner.DueCount - spawner.SpawnedCount;
+                report.Check(session.State == GameState.Won && objectives.IsComplete && spawner.DueCount == 8 &&
+                             spawner.SpawnedCount == 5 && heldAtEnd == 3 && !spawner.IsFinished && spawner.SkippedCount == 0,
+                    "timer victory with held entries", $"{session.State}, held {heldAtEnd}, {WaveDetail(spawner)}");
+                KillOneWaveNpc(spawner);
+                for (int i = 0; i < 60; i++)
+                    yield return null;
+                report.Check(spawner.SpawnedCount == 5, "no held spawn after victory", WaveDetail(spawner), E2EEvidence.ApiProbe);
+
+                yield return RestartAndCheck(session, entry, "after held victory");
+                if (aborted)
+                    yield break;
+
+                // Defeat with the fourth entry held.
+                session = FindFirstObjectByType<GameSession>();
+                spawner = FindFirstObjectByType<EnemyWaveSpawner>();
+                report.Check(spawner && WaveAlive(spawner) == 0 && spawner.SpawnedCount == 0, "restart clears held wave");
+                if (!spawner || !(TryStartWave(out start)))
+                    yield break;
+                yield return start;
+                if (aborted)
+                    yield break;
+                yield return KeepAliveUntil(() => spawner.DueCount >= 4, 60f);
+                yield return KeepAliveUntil(() => false, 0.5f);
+                report.Check(spawner.DueCount == 4 && spawner.SpawnedCount == 3 && WaveAlive(spawner) == 3,
+                    "fourth entry waits before defeat", WaveDetail(spawner));
+                report.Intervention(E2EEvidence.ApiProbe, "lethal damage to the player with an entry held");
+                bot.Health.ApplyDamage(bot.Health.Maximum * 2);
+                yield return WaitFrames(2);
+                KillOneWaveNpc(spawner);
+                for (int i = 0; i < 60; i++)
+                    yield return null;
+                report.Check(session.State == GameState.Lost && spawner.SpawnedCount == 3, "no held spawn after defeat",
+                    $"{session.State}, {WaveDetail(spawner)}", E2EEvidence.ApiProbe);
+                yield return RestartAndCheck(session, entry, "after held defeat");
+                spawner = FindFirstObjectByType<EnemyWaveSpawner>();
+                report.Check(spawner && WaveAlive(spawner) == 0 && !spawner.HasStarted, "restart clears held wave after defeat");
+            }
+            finally
+            {
+                bot.CombatEnabled = true;
+                bot.UseKits = true;
+            }
+        }
+
+        private bool TryStartWave(out IEnumerator routine)
+        {
+            var radio = FindFirstObjectByType<ObjectiveSwitch>();
+            routine = radio ? StartWave(radio) : null;
+            if (!radio)
+                Abort("radio present", "no radio in LastSignal");
+            return radio;
+        }
+
+        private IEnumerator StartWave(ObjectiveSwitch radio)
+        {
+            var result = new E2EResult();
+            yield return bot.Interact(radio, radio.GetComponent<Collider>(), result);
+            if (!result.Ok)
+                Abort("radio starts held-wave run", result.Reason);
+            bot.Stop();
+        }
+
+        private void KeepAlive()
+        {
+            if (bot.Health && !bot.Health.IsDead)
+                bot.Health.Heal(bot.Health.Maximum);
+        }
+
+        private IEnumerator KeepAliveUntil(Func<bool> done, float timeout)
+        {
+            float end = Time.time + timeout;
+            while (!done() && Time.time < end && !aborted)
+            {
+                KeepAlive();
+                yield return null;
+            }
+        }
+
+        private static int WaveAlive(EnemyWaveSpawner spawner)
+        {
+            int alive = 0;
+            foreach (NpcBrain npc in spawner.GetComponentsInChildren<NpcBrain>(true))
+                if (!npc.IsDead) alive++;
+            return alive;
+        }
+
+        private static NpcBrain NewestWaveNpc(EnemyWaveSpawner spawner)
+        {
+            NpcBrain[] all = spawner.GetComponentsInChildren<NpcBrain>(true);
+            return all.Length > 0 ? all[^1] : null;
+        }
+
+        private static string WaveDetail(EnemyWaveSpawner spawner) =>
+            $"elapsed {spawner.Elapsed:F1}s, due {spawner.DueCount}, spawned {spawner.SpawnedCount}, " +
+            $"skipped {spawner.SkippedCount}, alive {WaveAlive(spawner)}/{spawner.MaxAlive}";
+
+        /// <summary>Kills the oldest living wave NPC through its Health (ApiProbe). Returns 0 to start a frame count.</summary>
+        private int KillOneWaveNpc(EnemyWaveSpawner spawner)
+        {
+            report.Intervention(E2EEvidence.ApiProbe, "kill one wave NPC with Health.ApplyDamage");
+            foreach (NpcBrain npc in spawner.GetComponentsInChildren<NpcBrain>(true))
+                if (!npc.IsDead && npc.TryGetComponent(out Combat.Health health))
+                {
+                    health.ApplyDamage(health.Maximum * 2);
+                    return 0;
+                }
+            report.Fail("wave NPC to kill", "none alive");
+            return 0;
         }
 
         // ================================================================ chapter flow
@@ -809,7 +996,7 @@ namespace TheLastSignal.Tests.E2E
                     pending.Add(pickup);
             }
             string scene = SceneManager.GetActiveScene().name;
-            int expected = scene switch { "SilentHospital" => 5, "Awakening" => 3, _ => 4 };
+            int expected = scene switch { "SilentHospital" => 5, "Awakening" => 3, "LastSignal" => 5, _ => 4 };
             report.Check(pending.Count == expected, "supply count", $"{pending.Count}/{expected}");
             var result = new E2EResult();
             while (pending.Count > 0)
@@ -859,7 +1046,8 @@ namespace TheLastSignal.Tests.E2E
             Vector3 holdPoint = spawner && spawner.RallyPoint ? spawner.RallyPoint.position : bot.Position;
             report.Check(objectives.TimeRemaining > 0f, "survival timer started", $"{objectives.TimeRemaining:F0}s");
 
-            report.Check(radio && spawner && spawner.HasStarted && spawner.EntryCount == 4, "radio starts configured wave");
+            report.Check(radio && spawner && spawner.HasStarted && spawner.EntryCount == 8 && spawner.MaxAlive == 3,
+                "radio starts configured wave", spawner ? $"entries {spawner.EntryCount}, max alive {spawner.MaxAlive}" : "no spawner");
             if (radio && spawner)
             {
                 int spawned = spawner.SpawnedCount;

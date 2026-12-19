@@ -19,6 +19,10 @@ namespace TheLastSignal.Tests.E2E
         private readonly List<(HearingSensor sensor, SoundEvent sound, string label)> receipts = new();
         private readonly List<(NpcBrain npc, Vector3 point, float distance, float deadline)> reactions = new();
         private int generators, radios, cues;
+        private readonly List<EnemyWaveSpawner> spawners = new();
+        private readonly Dictionary<EnemyWaveSpawner, int> peakAlive = new();
+        // Last observed state of the Awakening generator spawner; the scene is gone when Reset checks it.
+        private (bool seen, bool started, int entries, int spawned, int skipped, int due, int children, int peak) alarmWave;
         private float nextScan;
         public string States => string.Join(",", states);
         public bool Waiting => receipts.Count > 0 || reactions.Count > 0;
@@ -126,6 +130,8 @@ namespace TheLastSignal.Tests.E2E
             if (Time.time >= nextScan)
             {
                 nextScan = Time.time + 0.1f;
+                spawners.Clear();
+                spawners.AddRange(Object.FindObjectsByType<EnemyWaveSpawner>(FindObjectsSortMode.None));
                 foreach (var npc in Object.FindObjectsByType<NpcBrain>(FindObjectsSortMode.None))
                     if (samples.TryAdd(npc, 0))
                     {
@@ -133,6 +139,20 @@ namespace TheLastSignal.Tests.E2E
                         states.Add(npc.State.ToString());
                         npc.StateChanged += StateChanged;
                     }
+            }
+            foreach (var spawner in spawners)
+            {
+                if (!spawner) continue;
+                // Count independently of the spawner's own bookkeeping.
+                var children = spawner.GetComponentsInChildren<NpcBrain>(true);
+                int alive = 0;
+                foreach (var npc in children)
+                    if (!npc.IsDead) alive++;
+                peakAlive.TryGetValue(spawner, out int peak);
+                peakAlive[spawner] = peak = Mathf.Max(peak, alive);
+                if (spawner.Trigger && spawner.Trigger.EventId == "aw_generator")
+                    alarmWave = (true, spawner.HasStarted, spawner.EntryCount, spawner.SpawnedCount, spawner.SkippedCount,
+                        spawner.DueCount, children.Length, peak);
             }
             // Start enables the agent. A dead or never-started NPC cannot supply a sample.
             foreach (var npc in tracked)
@@ -162,6 +182,9 @@ namespace TheLastSignal.Tests.E2E
             report.Check(npcs.Length > 0 && npcs.Length == spawner.SpawnedCount &&
                          (!complete || spawner.IsFinished && npcs.Length == spawner.EntryCount),
                 "wave NPC count", $"observed={npcs.Length}, spawned={spawner.SpawnedCount}, entries={spawner.EntryCount}");
+            peakAlive.TryGetValue(spawner, out int peak);
+            report.Check(spawner.MaxAlive > 0 && peak > 0 && peak <= spawner.MaxAlive, "wave alive cap",
+                $"peak alive {peak}, cap {spawner.MaxAlive}");
             foreach (var npc in npcs)
             {
                 samples.TryGetValue(npc, out int frames);
@@ -172,6 +195,18 @@ namespace TheLastSignal.Tests.E2E
         public void Reset()
         {
             if (Waiting) report.Fail("unfinished alarm observations", $"hearing={receipts.Count}, movement={reactions.Count}");
+            if (alarmWave.seen)
+            {
+                var w = alarmWave;
+                // Every entry whose delay passed must have spawned (no losses); at least the first must have.
+                report.Check(w.started && w.entries == 2 && w.skipped == 0 && w.spawned >= 1 && w.spawned == w.due &&
+                             w.children == w.spawned, "generator alarm spawns",
+                    $"started={w.started}, entries={w.entries}, due={w.due}, spawned={w.spawned}, skipped={w.skipped}, " +
+                    $"objects={w.children}, peak alive={w.peak}");
+            }
+            alarmWave = default;
+            spawners.Clear();
+            peakAlive.Clear();
             foreach (var npc in tracked)
             {
                 npc.StateChanged -= StateChanged;

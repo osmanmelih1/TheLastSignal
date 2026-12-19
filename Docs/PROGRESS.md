@@ -375,3 +375,32 @@ AI-REPORTED: darkest ForgottenCity view black pixels 27 to 19 percent; SilentHos
 Osman approved the final2 comparison images; no further lighting changes. Checkpoint verification by Claude Code: branch `integration/core`, local HEAD equal to remote 224784f before commit; scope limited to PC_RPAsset (colour grading HDR), three material files, four chapter scenes, `Assets/_Game/Art/Rendering/**`, two Editor tools and these docs. All four scenes keep their roots (Environment, Lighting, Main Camera, Markers, NavMesh, Gameplay plus new Atmosphere), marker counts and NavMesh data; no Environment, Markers, NavMesh or prefab files changed. 31 new `.meta` files have unique GUIDs not present in tracked metas. Sky PNGs and reflection EXRs are covered by the LFS filter.
 
 Evidence kept: Editor E2E `all` PASS 149/0/0/0 (`Logs/E2E/e2e-report-20261219-194928.txt`). NOT RUN after the final readability correction: standalone build and standalone E2E, physical-device (keyboard and mouse) playtest, performance measurement.
+
+### QUALITY-03.2 gameplay balance and encounter upgrade — 2026-12-19
+
+Claude Code, on `integration/core` 391e41a, uncommitted. Based on the QUALITY-03.1 analysis; ForgottenCity and SilentHospital untouched.
+
+- `EnemyWaveSpawner`: optional `maxAlive` (0 = unlimited). A due entry waits while that many spawned NPCs are alive and spawns in list order as soon as one dies, so the cap delays but never drops entries. Editor/development-only probes `MaxAlive`, `Elapsed`, `Trigger`, `DueCount`.
+- Awakening: `Gameplay/Enemies/AlarmWaveSpawner` triggered by GeneratorSwitch, rally `Marker_Interact_Generator`, Runner patrol route, cue Alarm 40 m: Runner at `Alarm_02_East` after 4 s and Runner at `Alarm_03_ServiceEntry` after 14 s (NavMesh paths 26.7 m and 19.6 m).
+- LastSignal: wave of 8 with `maxAlive` 3: Runner West 0 s, Listener East 6 s, Runner NW 18 s, Runner Stairhouse 30 s, Runner West 42 s, Listener NW 54 s, Runner East 66 s, Runner Stairhouse 76 s. New `Gameplay/Pickups/AmmoPickup_03_North` (AmmoPickup prefab, +8) at (-6, 12.5, 22) without a marker.
+- E2E: wave expects 8 entries and cap 3; new checks "wave alive cap" (independent per-frame count of living wave NPCs) and "generator alarm spawns" (every due entry spawned, none skipped); LastSignal supply count 4 to 5. No check relaxed.
+
+Ammo economy (AI-REPORTED, bot): wave needs 6 x 3 + 2 x 4 = 26 hits. Victory run used 33 shots for 8 kills (79 percent hits); LastSignal entry ammo 36 plus 24 from supplies, capped at 60. A direct start (12 + 24 = 36) is close to the requirement.
+
+VERIFIED: Editor TEST-E2E01 `all` PASS 178/0/0/0, 0 interventions beyond the existing ApiProbe (`Logs/E2E/e2e-report-20261219-201407.txt`). Windows development build succeeded (183 MB, 0 errors, 0 warnings); standalone `all` exit 0, PASS 178 (`Logs/QUALITY-03/standalone1.txt`), consoleErrors 0. OPEN-B01 reproduced and restored from `Logs/QUALITY-03/prebuild/snapshot.tar`; a float-only M_Listener reserialization was reverted. Console clean, Edit Mode.
+
+Open risks: the bot kills fast, so the peak observed was 1 to 2 living wave NPCs and the cap-hold path was not exercised live. Human difficulty playtest, physical device and performance NOT RUN.
+
+### QUALITY-03.3 targeted wave validation — 2026-12-19
+
+Claude Code added the E2E scenario `wave-cap` (menu "The Last Signal/E2E/Run LastSignal wave cap check (Play Mode)", standalone `-tlsE2E wave-cap`), not part of `all`. The bot does not fight; ApiProbe keeps the player alive with `Health.Heal`, kills chosen wave NPCs and applies lethal damage, each reported as an intervention (kill x4, heal x1, lethal x1, scene load x1).
+
+VERIFIED (`Logs/E2E/e2e-report-20261219-202044.txt`, PASS 49/0/0/0): at 30.5 s the fourth entry is due with 3 spawned and 3 alive; after one death it spawns within 1 frame at the Stairhouse marker. At 42.5 s the fifth entry is held; a death during pause keeps it held (elapsed frozen) and it spawns on resume. At timer end the game is Won with 5 spawned, 8 due and 3 held entries, no skips, and nothing spawns after victory even when a slot frees. With the fourth entry held, defeat releases nothing. Restart after victory and after defeat restores the entry state and clears the wave. No defect found; no code fix, balance, visual or scene change.
+
+Behaviour to note: when the player keeps three wave NPCs alive, entries still held at 90 s never spawn because victory ends the wave. That is by design: no entry is skipped or misplaced, and spawning stops once the session is over.
+
+Regression: Editor TEST-E2E01 `all` PASS 178/0/0/0 (`Logs/E2E/e2e-report-20261219-202147.txt`). Awakening and LastSignal roots, marker counts (25, 22) and missing-script count (0) unchanged; Console clean; Edit Mode. NOT RUN: standalone rerun after this test-only change, physical-device playtest, performance.
+
+### QUALITY-03.4 final checkpoint — 2026-12-19
+
+QUALITY-03.2 and 03.3 committed on `integration/core` without new test runs. Evidence kept: Editor `all` 178/178 (`Logs/E2E/e2e-report-20261219-202147.txt`), standalone development `all` 178/178 (`Logs/QUALITY-03/standalone1.txt`, before the test-only `wave-cap` addition), Editor `wave-cap` 49/49 (`Logs/E2E/e2e-report-20261219-202044.txt`). TASKS: Awakening alarm spawn and LastSignal wave density moved from open to closed (AI-REPORTED). Still NOT RUN: standalone `wave-cap`, human difficulty playtest on a physical device, performance.

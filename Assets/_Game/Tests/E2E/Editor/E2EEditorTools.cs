@@ -24,6 +24,9 @@ namespace TheLastSignal.Tests.E2E.Editor
         [MenuItem("The Last Signal/E2E/Run Awakening direct start (Play Mode)")]
         public static void RunAwakeningDirect() => RunInPlayMode("awakening-direct");
 
+        [MenuItem("The Last Signal/E2E/Run LastSignal wave cap check (Play Mode)")]
+        public static void RunWaveCap() => RunInPlayMode("wave-cap");
+
         /// <summary>Opens the first chapter and enters Play Mode; the runner starts itself and exits Play Mode when done.</summary>
         public static void RunInPlayMode(string scenario)
         {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TheLastSignal.AI;
 using TheLastSignal.Audio;
 using TheLastSignal.Interaction;
@@ -12,6 +13,8 @@ namespace TheLastSignal.Game
     /// entry spawns after its delay in scaled time, so pause freezes the wave, and nothing spawns after the game
     /// is won or lost. A spawn point must lie on the NavMesh with a complete path to the rally point, otherwise
     /// the entry is skipped. After each spawn a sound cue at the rally point draws the NPCs toward the player.
+    /// With <c>maxAlive</c> above zero, a due entry waits while that many spawned NPCs are alive and spawns, in
+    /// list order, as soon as one dies, so the cap delays entries but never drops them.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class EnemyWaveSpawner : MonoBehaviour
@@ -34,11 +37,15 @@ namespace TheLastSignal.Game
         [SerializeField, Min(0f)] private float cueRadius = 40f;
         [SerializeField] private SoundKind cueKind = SoundKind.Alarm;
         [SerializeField, Min(0.1f)] private float maxSpawnSnapDistance = 1.5f;
+        [Tooltip("Most spawned NPCs alive at once. Due entries wait for a free slot. 0 means no limit.")]
+        [SerializeField, Min(0)] private int maxAlive;
 
         private bool started;
         private float elapsed;
         private bool[] spawned = Array.Empty<bool>();
         private NavMeshPath path;
+        private readonly List<NpcBrain> live = new();
+        private static readonly Predicate<NpcBrain> Gone = npc => !npc || npc.IsDead;
 
         public int SpawnedCount { get; private set; }
         public int SkippedCount { get; private set; }
@@ -46,7 +53,30 @@ namespace TheLastSignal.Game
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public int EntryCount => entries.Length;
         public Transform RallyPoint => rallyPoint;
+        public int MaxAlive => maxAlive;
+        public float Elapsed => elapsed;
+        public ObjectiveSwitch Trigger => trigger;
+        /// <summary>Entries whose delay has elapsed, spawned or not.</summary>
+        public int DueCount
+        {
+            get
+            {
+                int due = 0;
+                if (started)
+                    foreach (Entry entry in entries)
+                        if (elapsed >= entry.Delay) due++;
+                return due;
+            }
+        }
 #endif
+        public int AliveCount
+        {
+            get
+            {
+                live.RemoveAll(Gone);
+                return live.Count;
+            }
+        }
         public bool IsFinished => started && SpawnedCount + SkippedCount >= entries.Length;
 
         private void Awake()
@@ -97,11 +127,15 @@ namespace TheLastSignal.Game
             if (session && session.IsOver)
                 return;
             for (int i = 0; i < entries.Length; i++)
-                if (!spawned[i] && elapsed >= entries[i].Delay)
-                {
-                    spawned[i] = true;
-                    Spawn(entries[i]);
-                }
+            {
+                if (spawned[i] || elapsed < entries[i].Delay)
+                    continue;
+                // Keep list order: a held entry also holds every later one.
+                if (maxAlive > 0 && AliveCount >= maxAlive)
+                    return;
+                spawned[i] = true;
+                Spawn(entries[i]);
+            }
         }
 
         private void Spawn(Entry entry)
@@ -122,6 +156,7 @@ namespace TheLastSignal.Game
             // The prefabs carry the sandbox debug label; production waves hide it.
             if (npc.TryGetComponent(out NpcDebugLabel label))
                 label.enabled = false;
+            live.Add(npc);
             SpawnedCount++;
             // The new NPC's hearing is subscribed already; its first Update reacts to the cue.
             SoundBus.Publish(rallyPoint.position, cueRadius, cueKind, gameObject);

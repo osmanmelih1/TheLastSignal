@@ -102,3 +102,7 @@ QUALITY-02 AI-REPORTED, 2026-12-19, integration/core at 224784f plus local visua
 QUALITY-02 final readability pass, AI-REPORTED: Editor TEST-E2E01 `all` PASS 149/149 after the ForgottenCity and SilentHospital adjustments; Awakening and LastSignal files unchanged. Standalone rerun for this pass NOT RUN.
 
 QUALITY-02.3 checkpoint: last evidence Editor TEST-E2E01 149/149 (AI-REPORTED). After the final readability correction, standalone TEST-E2E01, physical-device playtest and performance measurement are NOT RUN.
+
+QUALITY-03.2, AI-REPORTED: TEST-E2E01 `all` PASS 178/178 in the Editor and in the Windows development standalone (exit 0). New expectations: LastSignal wave 8 entries, cap 3, peak living wave NPCs within the cap, 5 roof supplies; Awakening generator spawner spawns every due entry with no skips. NOT RUN: live exercise of the cap-hold path, human difficulty playtest on a physical device, performance.
+
+QUALITY-03.3, AI-REPORTED: new TEST-E2E01 scenario `wave-cap` PASS 49/49 (Editor). Covers the held fourth entry, release after a death, hold during pause and release on resume, victory at 90 s with 3 entries held and no later spawns, defeat with an entry held, and restart clearing the wave. ApiProbe interventions are listed in the report. Editor `all` rerun PASS 178/178. NOT RUN: standalone `wave-cap`, physical-device playtest, performance.
