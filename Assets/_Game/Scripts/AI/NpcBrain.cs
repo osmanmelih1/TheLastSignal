@@ -72,6 +72,12 @@ namespace TheLastSignal.AI
         /// <summary>Raised once per attack when its windup ends. True when the hit damaged the target.</summary>
         public event Action<bool> AttackResolved;
 
+        /// <summary>
+        /// Sets the patrol route of an NPC spawned at runtime. Call it before the NPC's first Start, for example right
+        /// after Instantiate; a later call takes effect at the next Patrol entry.
+        /// </summary>
+        public void AssignPatrolRoute(PatrolRoute route) => patrolRoute = route;
+
         /// <summary>Whether a heard sound keeps a chase alive while the target is out of sight.</summary>
         protected virtual bool SoundSustainsChase => false;
 
