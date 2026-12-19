@@ -6,10 +6,12 @@ namespace TheLastSignal.Config
     [CreateAssetMenu(menuName = "The Last Signal/Pickup")]
     public sealed class PickupConfig : ScriptableObject
     {
-        public enum Kind { Ammo, HealthKit, QuestItem, Bottle }
+        // Append new kinds at the end: assets store the numeric value.
+        public enum Kind { Ammo, HealthKit, QuestItem, Bottle, Weapon }
 
         [SerializeField] private Kind kind;
         [SerializeField] private string prompt;
+        [Tooltip("Rounds granted by Ammo, and by Weapon together with the weapon.")]
         [SerializeField, Min(1)] private int ammoAmount = 8;
         [SerializeField] private string questItemId;
 
@@ -23,6 +25,7 @@ namespace TheLastSignal.Config
                 Kind.HealthKit => inventory.TryAddKit(),
                 Kind.QuestItem => inventory.TryAddQuestItem(questItemId),
                 Kind.Bottle => inventory.TryAddBottle(),
+                Kind.Weapon => inventory.TryAddWeapon(ammoAmount),
                 _ => false
             };
         }

@@ -13,18 +13,41 @@ namespace TheLastSignal.Player
         [SerializeField, Min(1)] private int kitCapacity = 3;
         [SerializeField, Min(1)] private int healingPerKit = 35;
         [SerializeField, Min(1)] private int bottleCapacity = 3;
+        [Tooltip("Off in production chapters: the weapon must be picked up before the player can fire.")]
+        [SerializeField] private bool startsWithWeapon = true;
+
+        /// <summary>Item id that <see cref="HasItem"/> maps to <see cref="HasWeapon"/>, for objectives.</summary>
+        public const string WeaponItemId = "weapon";
 
         private readonly HashSet<string> questItems = new();
 
         public int Ammo { get; private set; }
         public int HealthKits { get; private set; }
         public int Bottles { get; private set; }
+        public bool HasWeapon { get; private set; }
         public int BottleCapacity => bottleCapacity;
         public int QuestItemCount => questItems.Count;
         public event Action OnChanged;
         public event Action<string> OnQuestItemAdded;
 
-        private void Awake() => Ammo = Mathf.Clamp(startingAmmo, 0, ammoCapacity);
+        private void Awake()
+        {
+            Ammo = Mathf.Clamp(startingAmmo, 0, ammoCapacity);
+            HasWeapon = startsWithWeapon;
+        }
+
+        /// <summary>Gives the weapon once, with optional rounds. Refused when the weapon is already held.</summary>
+        public bool TryAddWeapon(int ammo)
+        {
+            if (HasWeapon)
+                return false;
+
+            HasWeapon = true;
+            if (ammo > 0)
+                Ammo = Mathf.Min(ammoCapacity, Ammo + ammo);
+            OnChanged?.Invoke();
+            return true;
+        }
 
         public bool TryAddAmmo(int amount)
         {
@@ -89,6 +112,28 @@ namespace TheLastSignal.Player
         }
 
         public bool HasQuestItem(string id) => questItems.Contains(id);
+
+        /// <summary>Quest item check that also treats <see cref="WeaponItemId"/> as the held weapon.</summary>
+        public bool HasItem(string id) => id == WeaponItemId ? HasWeapon : HasQuestItem(id);
+
+        public IReadOnlyCollection<string> QuestItems => questItems;
+
+        /// <summary>
+        /// Overwrites the contents without raising events, for carrying the state into the next chapter. Call it
+        /// before listeners take their initial snapshot in Start.
+        /// </summary>
+        public void RestoreState(int ammo, int kits, int bottles, bool hasWeapon, IEnumerable<string> items)
+        {
+            Ammo = Mathf.Clamp(ammo, 0, ammoCapacity);
+            HealthKits = Mathf.Clamp(kits, 0, kitCapacity);
+            Bottles = Mathf.Clamp(bottles, 0, bottleCapacity);
+            HasWeapon = hasWeapon;
+            questItems.Clear();
+            if (items != null)
+                foreach (string id in items)
+                    if (!string.IsNullOrWhiteSpace(id))
+                        questItems.Add(id);
+        }
 
         public bool TryAddQuestItem(string id)
         {

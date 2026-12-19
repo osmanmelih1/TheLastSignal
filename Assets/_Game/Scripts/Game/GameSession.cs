@@ -19,6 +19,8 @@ namespace TheLastSignal.Game
     /// Central game state for a level. Owns pause, time scale, player input permission and cursor, and the
     /// final Won or Lost outcome. Won and Lost are final until <see cref="Restart"/>.
     /// </summary>
+    // Start runs before HUD and objective Start so a carried-over chapter state is in place for their snapshots.
+    [DefaultExecutionOrder(-50)]
     [DisallowMultipleComponent]
     public sealed class GameSession : MonoBehaviour
     {
@@ -74,6 +76,9 @@ namespace TheLastSignal.Game
 
         private void Start()
         {
+            // Entering from a previous chapter, or restarting this one, restores the state held at chapter entry.
+            if (ChapterCarryOver.TryGet(SceneManager.GetActiveScene().name, out PlayerSnapshot snapshot))
+                snapshot.ApplyTo(playerHealth, playerHealth.GetComponent<Inventory>());
             if (playerSpawn && motor)
                 motor.Teleport(playerSpawn.position, playerSpawn.eulerAngles.y);
             ApplyState(GameState.Playing);
@@ -110,7 +115,10 @@ namespace TheLastSignal.Game
         /// <summary>Ends the level in defeat. Ignored after victory or a previous defeat.</summary>
         public bool Lose() => !IsOver && ChangeState(GameState.Lost);
 
-        /// <summary>Reloads the active scene, which resets every level object to its saved state.</summary>
+        /// <summary>
+        /// Reloads the active scene, which resets every level object to its saved state. The player gets the state
+        /// held when this chapter was entered (see <see cref="ChapterCarryOver"/>), or the fresh state for a new game.
+        /// </summary>
         public void Restart()
         {
             Time.timeScale = 1f;

@@ -35,7 +35,7 @@ namespace TheLastSignal.Combat
         public bool TryFire()
         {
             if (!isActiveAndEnabled || !config || !health || health.IsDead || !inventory || !aim ||
-                Time.timeScale <= 0f || Time.time < nextShotTime || inventory.Ammo == 0)
+                Time.timeScale <= 0f || Time.time < nextShotTime || !inventory.HasWeapon || inventory.Ammo == 0)
                 return false;
 
             Camera view = Camera.main;

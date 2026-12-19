@@ -7,7 +7,8 @@ namespace TheLastSignal.Game
 {
     /// <summary>
     /// Runs an <see cref="ObjectiveSequence"/> in order. Only the current step can complete; each step completes
-    /// once. Completing the last step wins the <see cref="GameSession"/>. Survive timers run only while playing.
+    /// once. Completing the last step wins the <see cref="GameSession"/> unless <c>winOnComplete</c> is off, as in
+    /// intermediate chapters that end at a <see cref="ChapterExit"/>. Survive timers run only while playing.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class ObjectiveSystem : MonoBehaviour
@@ -16,6 +17,8 @@ namespace TheLastSignal.Game
         [SerializeField] private GameSession session;
         [Tooltip("Leave empty to use the Inventory on the object tagged Player.")]
         [SerializeField] private Inventory inventory;
+        [Tooltip("Off for intermediate chapters: completing the sequence must not end the game.")]
+        [SerializeField] private bool winOnComplete = true;
 
         public int CurrentIndex { get; private set; }
         public bool IsComplete => sequence && CurrentIndex >= sequence.Count;
@@ -51,13 +54,13 @@ namespace TheLastSignal.Game
         private void OnEnable()
         {
             if (inventory)
-                inventory.OnQuestItemAdded += HandleQuestItem;
+                inventory.OnChanged += HandleInventoryChanged;
         }
 
         private void OnDisable()
         {
             if (inventory)
-                inventory.OnQuestItemAdded -= HandleQuestItem;
+                inventory.OnChanged -= HandleInventoryChanged;
         }
 
         private void Start() => BeginStep(0);
@@ -95,9 +98,10 @@ namespace TheLastSignal.Game
             return true;
         }
 
-        private void HandleQuestItem(string id)
+        private void HandleInventoryChanged()
         {
-            if (Current is { Kind: ObjectiveSequence.Kind.CollectItem } step && step.Id == id && !session.IsOver)
+            if (Current is { Kind: ObjectiveSequence.Kind.CollectItem } step && inventory.HasItem(step.Id) &&
+                !session.IsOver)
                 CompleteCurrent();
         }
 
@@ -115,7 +119,8 @@ namespace TheLastSignal.Game
             {
                 TimeRemaining = 0f;
                 AllCompleted?.Invoke();
-                session.Win();
+                if (winOnComplete)
+                    session.Win();
                 return;
             }
 
@@ -124,7 +129,7 @@ namespace TheLastSignal.Game
             StepStarted?.Invoke(index);
 
             // An item collected before its step became current still counts.
-            if (step.Kind == ObjectiveSequence.Kind.CollectItem && inventory.HasQuestItem(step.Id))
+            if (step.Kind == ObjectiveSequence.Kind.CollectItem && inventory.HasItem(step.Id))
                 CompleteCurrent();
         }
     }

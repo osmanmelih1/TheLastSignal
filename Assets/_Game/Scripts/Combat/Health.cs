@@ -30,6 +30,12 @@ namespace TheLastSignal.Combat
             return true;
         }
 
+        /// <summary>
+        /// Sets the current health without raising events, for carrying the state into the next chapter. Call it
+        /// before listeners take their initial snapshot in Start. Never restores a dead state.
+        /// </summary>
+        public void RestoreCurrent(int value) => Current = Mathf.Clamp(value, 1, Maximum);
+
         public bool Heal(int amount)
         {
             if (amount <= 0 || IsDead || Current >= Maximum)

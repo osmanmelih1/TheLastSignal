@@ -50,6 +50,7 @@ namespace TheLastSignal.UI
         private int lastAmmo = -1;
         private int lastKits = -1;
         private int lastBottles = -1;
+        private bool lastHasWeapon;
         private bool initialized;
 
         private void Awake()
@@ -109,6 +110,7 @@ namespace TheLastSignal.UI
             lastAmmo = inventory.Ammo;
             lastKits = inventory.HealthKits;
             lastBottles = inventory.Bottles;
+            lastHasWeapon = inventory.HasWeapon;
             RefreshHealth();
             RefreshCounts();
             SetHitmarkerVisible(false, false);
@@ -153,6 +155,9 @@ namespace TheLastSignal.UI
             lastKits = inventory.HealthKits;
             lastBottles = inventory.Bottles;
 
+            if (inventory.HasWeapon && !lastHasWeapon)
+                Notify("Weapon acquired [LMB]");
+            lastHasWeapon = inventory.HasWeapon;
             if (ammoDelta > 0)
                 Notify($"+{ammoDelta} ammo");
             if (kitDelta > 0)
@@ -188,7 +193,8 @@ namespace TheLastSignal.UI
 
         private void RefreshCounts()
         {
-            countsText.text = $"Ammo: {inventory.Ammo}    Health kits: {inventory.HealthKits} [H]    " +
+            string weaponText = inventory.HasWeapon ? string.Empty : "No weapon    ";
+            countsText.text = $"{weaponText}Ammo: {inventory.Ammo}    Health kits: {inventory.HealthKits} [H]    " +
                               $"Bottles: {inventory.Bottles}/{inventory.BottleCapacity} [G]    " +
                               $"Quest items: {inventory.QuestItemCount}";
         }

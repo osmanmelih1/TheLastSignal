@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 102b4675505976c48bd600a0f8d7c32e, type: 3}
+  m_Name: ForgottenCityObjectives
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Config.ObjectiveSequence
+  steps:
+  - Id: fc_tut_move
+    Kind: 1
+    Description: '[WASD] Move, [Mouse] look: walk out of the alley'
+    Duration: 0
+  - Id: fc_tut_jump
+    Kind: 1
+    Description: '[Space] Jump over the low debris'
+    Duration: 0
+  - Id: fc_tut_run
+    Kind: 1
+    Description: '[Shift] Run down the street'
+    Duration: 0
+  - Id: fc_tut_look
+    Kind: 1
+    Description: 'Look around: a weapon lies in the side street on the left'
+    Duration: 0
+  - Id: weapon
+    Kind: 0
+    Description: 'Pick up the pistol [Hold E]'
+    Duration: 0
+  - Id: fc_supplies
+    Kind: 1
+    Description: Gather supplies on Main Street (ammo, bottle), then reach the plaza
+    Duration: 0
+  - Id: fc_plaza
+    Kind: 1
+    Description: 'A Runner guards the plaza: fight or evade it and reach the hospital
+      gate'
+    Duration: 0
+  - Id: fc_enter_hospital
+    Kind: 1
+    Description: Enter the hospital
+    Duration: 0
