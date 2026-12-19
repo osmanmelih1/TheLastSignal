@@ -24,6 +24,10 @@ namespace TheLastSignal.AI
             set => config = value;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Correlate an actual reception with its publisher, independently of subsequent footsteps.
+        public SoundEvent LastAlarm { get; private set; }
+#endif
         public int HeardCount { get; private set; }
 
         private void OnEnable() => SoundBus.Subscribe(HandleSound);
@@ -48,6 +52,10 @@ namespace TheLastSignal.AI
                 return;
 
             HeardCount++;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (sound.Kind == SoundKind.Alarm)
+                LastAlarm = sound;
+#endif
             if (!hasPending || sound.Radius >= pending.Radius || sound.Time - pending.Time > priorityWindow)
             {
                 pending = sound;

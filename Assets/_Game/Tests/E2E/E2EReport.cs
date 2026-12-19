@@ -9,11 +9,12 @@ namespace TheLastSignal.Tests.E2E
 {
     /// <summary>
     /// How a test step touched the game. Real: ordinary gameplay (physics, AI, triggers, raycasts) with no help.
-    /// InputBypass: the bot supplied the input a player would (move/look/interact/fire/kit/pause/restart) through the
+    /// VirtualAction observes the bound Player action and VirtualKey observes a direct device read.
+    /// InputBypass: the bot supplied the input a player would (move/look/interact/fire/kit) through the
     /// component the device action would reach. ApiProbe: a direct call to check a rule (for example a locked door).
     /// Artificial: help a player could not get (teleport, forced interaction); every use is listed in the report.
     /// </summary>
-    public enum E2EEvidence { Real, InputBypass, ApiProbe, Artificial }
+    public enum E2EEvidence { Real, VirtualAction, VirtualKey, InputBypass, ApiProbe, Artificial }
 
     /// <summary>Collects check results and interventions of one automated run and writes them as plain text.</summary>
     public sealed class E2EReport
@@ -33,8 +34,9 @@ namespace TheLastSignal.Tests.E2E
         public void Issue(string check, string detail = "") => Add("ISSUE", check, detail, () => Issues++);
         public void Info(string message) => Add("INFO", message, "", null);
 
-        public void Check(bool condition, string check, string detail = "")
+        public void Check(bool condition, string check, string detail = "", E2EEvidence evidence = E2EEvidence.Real)
         {
+            check = $"[{evidence}] {check}";
             if (condition) Pass(check, detail);
             else Fail(check, detail);
         }
@@ -52,8 +54,10 @@ namespace TheLastSignal.Tests.E2E
             }
         }
 
+        public bool Success => Passed > 0 && Failed == 0 && Issues == 0 && ArtificialCount == 0;
+
         public string Summary =>
-            $"{(Failed == 0 ? "PASS" : "FAIL")}: {Passed} passed, {Failed} failed, {Issues} issues, {ArtificialCount} artificial interventions";
+            $"{(Success ? "PASS" : "FAIL")}: {Passed} passed, {Failed} failed, {Issues} issues, {ArtificialCount} artificial interventions";
 
         public string Build()
         {
@@ -71,7 +75,7 @@ namespace TheLastSignal.Tests.E2E
 
         public void WriteTo(string path)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
             File.WriteAllText(path, Build());
         }
 

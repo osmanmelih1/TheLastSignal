@@ -4,12 +4,12 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using TheLastSignal.AI;
-using TheLastSignal.Audio;
 using TheLastSignal.Config;
 using TheLastSignal.Game;
 using TheLastSignal.Interaction;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace TheLastSignal.Tests.E2E
@@ -22,6 +22,7 @@ namespace TheLastSignal.Tests.E2E
     /// development build with the command line argument <c>-tlsE2E [all|full|awakening-direct|final]</c>
     /// (optionally <c>-tlsE2EReport &lt;path&gt;</c>). Not compiled into release builds.
     /// </summary>
+    [DefaultExecutionOrder(100)]
     public sealed class E2ERunner : MonoBehaviour
     {
         public static readonly string[] ChapterOrder = { "ForgottenCity", "SilentHospital", "Awakening", "LastSignal" };
@@ -47,14 +48,15 @@ namespace TheLastSignal.Tests.E2E
         private string lastPlayerState = "";
         private int consoleErrors;
         private int consoleWarnings;
-        private readonly Dictionary<HearingSensor, int> heardBaseline = new();
-        private readonly List<(HearingSensor sensor, int baseline, float due, string label)> pendingHearing = new();
-        private readonly List<(NpcBrain npc, Vector3 source, float startDistance, float due)> pendingReaction = new();
-        private bool collectSuppliesFirst = true;
-        private readonly HashSet<NpcBrain> trackedNpcs = new();
-        private readonly HashSet<string> npcStatesSeen = new();
+        private E2EInput input;
+        private E2ENpcChecks npcs;
         private readonly HashSet<string> warningsSeen = new();
-        private float nextNpcScan;
+        private readonly List<Action> unsubscribe = new();
+        private bool originalBackground;
+        private float originalCaptureDelta;
+        private bool started;
+        private string lastNpcStates = "";
+        private HashSet<string> pendingChecks;
 
         /// <summary>Starts a run. Scenario "all" runs "full" (ForgottenCity to LastSignal) then "awakening-direct".</summary>
         public static E2ERunner Launch(string scenario = "all", bool quitWhenDone = false, string reportPath = null)
@@ -68,6 +70,7 @@ namespace TheLastSignal.Tests.E2E
             Active.quitWhenDone = quitWhenDone;
             Active.reportPath = reportPath;
             Finished = false;
+            LastSummary = LastReportPath = Trace = "";
             return Active;
         }
 
@@ -128,24 +131,52 @@ namespace TheLastSignal.Tests.E2E
         {
             SceneManager.sceneLoaded += HandleSceneLoaded;
             Application.logMessageReceived += HandleLog;
-            SoundBus.Subscribe(HandleSound);
         }
 
         private void OnDisable()
         {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
             Application.logMessageReceived -= HandleLog;
-            SoundBus.Unsubscribe(HandleSound);
+            Application.logMessageReceived -= HandleStartupLog;
+            Cleanup();
             if (Active == this)
                 Active = null;
         }
 
-        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode) => sceneLoads++;
+        private void ReleaseScene()
+        {
+            foreach (Action remove in unsubscribe) remove();
+            unsubscribe.Clear();
+            bot?.Release();
+            if (npcs != null) lastNpcStates = npcs.States;
+            npcs?.Reset();
+        }
+
+        private void Cleanup()
+        {
+            if (!started) return;
+            started = false;
+            // Our explicit iterator stack must also run finally blocks on timeout, abort or Play Mode exit.
+            while (steps.Count > 0) (steps.Pop() as IDisposable)?.Dispose();
+            ReleaseScene();
+            npcs?.Dispose();
+            input?.Dispose();
+            Time.captureDeltaTime = originalCaptureDelta;
+            // A focusless standalone still needs another frame to process Application.Quit.
+            if (!quitWhenDone || Application.isEditor)
+                Application.runInBackground = originalBackground;
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            ReleaseScene();
+            sceneLoads++;
+        }
 
         private void HandleLog(string message, string stackTrace, LogType type)
         {
             // Messages before the run started (report not created yet) belong to whatever launched it.
-            if (report == null || message.StartsWith("[E2E]"))
+            if (report == null || type == LogType.Log)
                 return;
             if (type is LogType.Error or LogType.Exception or LogType.Assert)
             {
@@ -162,82 +193,11 @@ namespace TheLastSignal.Tests.E2E
             }
         }
 
-        // Every NPC that can hear an alarm must register it (checked half a second later against last frame's count).
-        private void HandleSound(SoundEvent sound)
-        {
-            if (sound.Kind != SoundKind.Alarm || report == null)
-                return;
-            int alive = 0, inRange = 0;
-            foreach (NpcBrain npc in FindObjectsByType<NpcBrain>(FindObjectsSortMode.None))
-            {
-                if (npc.IsDead || !npc.TryGetComponent(out HearingSensor sensor))
-                    continue;
-                alive++;
-                if (!sensor.CanHear(sound))
-                    continue;
-                inRange++;
-                heardBaseline.TryGetValue(sensor, out int baseline);
-                pendingHearing.Add((sensor, baseline, Time.time + 0.5f, $"{npc.name} hears alarm from {sound.Source?.name}"));
-                // Only the first alarm source is a meaningful reaction test; the wave cues repeat at the rally point.
-                if (!(sound.Source && sound.Source.GetComponent<EnemyWaveSpawner>()))
-                    pendingReaction.Add((npc, sound.Position, Vector3.Distance(npc.transform.position, sound.Position), Time.time + 8f));
-            }
-            report.Info($"alarm from {sound.Source?.name} radius {sound.Radius:F0}: {inRange} of {alive} living NPCs in hearing range");
-        }
-
         private void LateUpdate()
         {
-            if (bot != null && bot.Player)
-                lastPlayerState = E2EPlayerBot.Describe(bot.Health, bot.Inventory);
-
-            for (int i = pendingHearing.Count - 1; i >= 0; i--)
-            {
-                var entry = pendingHearing[i];
-                if (!entry.sensor)
-                {
-                    pendingHearing.RemoveAt(i);
-                    continue;
-                }
-                if (Time.time < entry.due)
-                    continue;
-                report.Check(entry.sensor.HeardCount > entry.baseline, "alarm heard", entry.label);
-                pendingHearing.RemoveAt(i);
-            }
-
-            for (int i = pendingReaction.Count - 1; i >= 0; i--)
-            {
-                var entry = pendingReaction[i];
-                if (!entry.npc || entry.npc.IsDead)
-                {
-                    pendingReaction.RemoveAt(i);
-                    report.Info("alarm reaction not measured: NPC died first");
-                    continue;
-                }
-                float distance = Vector3.Distance(entry.npc.transform.position, entry.source);
-                bool reacted = distance < entry.startDistance - 2f || entry.npc.State is NpcState.Chase or NpcState.Attack;
-                if (!reacted && Time.time < entry.due)
-                    continue;
-                pendingReaction.RemoveAt(i);
-                report.Check(reacted, "alarm draws NPC",
-                    $"{entry.npc.name} {entry.startDistance:F1} m -> {distance:F1} m from the alarm, {entry.npc.State}");
-            }
-
-            if (Time.time >= nextNpcScan)
-            {
-                nextNpcScan = Time.time + 0.5f;
-                heardBaseline.Clear();
-                foreach (NpcBrain npc in FindObjectsByType<NpcBrain>(FindObjectsSortMode.None))
-                {
-                    if (trackedNpcs.Add(npc))
-                    {
-                        npcStatesSeen.Add(npc.State.ToString());
-                        npc.StateChanged += (_, next) => npcStatesSeen.Add(next.ToString());
-                    }
-                }
-            }
-            foreach (NpcBrain npc in trackedNpcs)
-                if (npc && npc.TryGetComponent(out HearingSensor sensor))
-                    heardBaseline[sensor] = sensor.HeardCount;
+            if (!started || Finished || aborted) return;
+            if (bot.Player) lastPlayerState = E2EPlayerBot.Describe(bot.Health, bot.Inventory);
+            npcs.Observe();
         }
 
         // ================================================================ run
@@ -250,18 +210,23 @@ namespace TheLastSignal.Tests.E2E
         {
             report = new E2EReport();
             bot = new E2EPlayerBot(report);
+            originalBackground = Application.runInBackground;
+            originalCaptureDelta = Time.captureDeltaTime;
+            started = true;
             Time.captureFramerate = CaptureFramerate;
             Application.runInBackground = true;
             report.Info($"scenario={scenario} unity={Application.unityVersion} platform={Application.platform} " +
                         $"captureFramerate={CaptureFramerate}");
-            report.Info("Coverage: gameplay rules, AI, physics, triggers, objectives, carry-over, pause, restart and outcomes " +
-                        "with bot input below the device layer. Not covered: keyboard/mouse devices, Hold E timing, " +
-                        "Escape/R keys, animation, visuals, audio, HUD readability, frame rate, second PC.");
+            report.Info("Real = observed game outcome. VirtualAction = virtual device through Player actions. " +
+                        "VirtualKey = direct device read. InputBypass = scripted controls. ApiProbe = direct rule call. " +
+                        "Not covered: physical devices, animation, visuals, audio playback, HUD readability, FPS, second PC.");
             Application.logMessageReceived -= HandleStartupLog;
             foreach (string error in startupErrors)
                 report.Fail("startup console clean", error);
             foreach (string warning in startupWarnings)
                 report.Info("startup console warning: " + warning);
+            consoleWarnings += startupWarnings.Count;
+            consoleErrors += startupErrors.Count;
             startupErrors.Clear();
             startupWarnings.Clear();
             startTime = Time.unscaledTime;
@@ -280,6 +245,16 @@ namespace TheLastSignal.Tests.E2E
                 return;
             }
             steps.Push(body);
+            npcs = new E2ENpcChecks(report);
+            try
+            {
+                input = new E2EInput(report, bot);
+                input.Connect();
+            }
+            catch (Exception error)
+            {
+                Abort("virtual input setup", error.ToString());
+            }
         }
 
         // The scenario steps are iterators run on an explicit stack from Update, one frame per "yield return null".
@@ -323,7 +298,6 @@ namespace TheLastSignal.Tests.E2E
                 frames++;
                 return;
             }
-            steps.Clear();
             Finish();
         }
 
@@ -337,8 +311,9 @@ namespace TheLastSignal.Tests.E2E
 
         private void Finish()
         {
-            bot?.Release();
-            Time.captureFramerate = 0;
+            Cleanup();
+            if (scenario == "all" && report.Passed < 95 && report.Failed == 0)
+                report.Fail("minimum regression coverage", "fewer than 95 checks executed");
             report.Info($"totals: shots={bot.Shots} hits={bot.Hits} kills={bot.Kills} stuck={bot.StuckEvents} " +
                         $"teleports={bot.Teleports} consoleErrors={consoleErrors} consoleWarnings={consoleWarnings}");
             LastSummary = report.Summary;
@@ -349,17 +324,22 @@ namespace TheLastSignal.Tests.E2E
             }
             catch (Exception exception)
             {
-                Debug.LogWarning("[E2E] could not write report: " + exception.Message);
+                report.Fail("report write", exception.Message);
+                LastSummary = report.Summary;
+                LastReportPath = "";
             }
             Debug.Log($"[E2E] {LastSummary}. Report: {LastReportPath}");
             Finished = true;
-
+            enabled = false;
             if (!quitWhenDone)
+            {
+                Destroy(gameObject);
                 return;
+            }
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
-            Application.Quit(report.Failed == 0 ? 0 : 1);
+            Application.Quit(report.Success ? 0 : 1);
 #endif
         }
 
@@ -453,18 +433,10 @@ namespace TheLastSignal.Tests.E2E
             Pickup backup = FindPickupFor("fuse");
             report.Check(!bot.Inventory.HasQuestItem("fuse") && backup, "backup fuse offered without carried fuse",
                 backup ? backup.name : "no active fuse pickup");
-            // Keep the Awakening NPCs alive until the generator alarm so the alarm reaction is exercised:
-            // no detour for supplies and no shooting until the generator runs.
-            var generator = FindFirstObjectByType<ObjectiveSwitch>();
-            bot.CombatEnabled = false;
-            collectSuppliesFirst = false;
-            if (generator)
-                generator.Activated += () => bot.CombatEnabled = true;
-            report.Info("awakening-direct: bot holds fire and skips supplies until the generator alarm");
+            report.Info("Direct route checks backup fuse. Supplies are exercised in the full scenario.");
             int loadsBefore = sceneLoads;
             yield return RunObjectives(() => sceneLoads != loadsBefore, null);
-            bot.CombatEnabled = true;
-            collectSuppliesFirst = true;
+
             yield return WaitFrames(3);
             report.Check(SceneManager.GetActiveScene().name == "LastSignal", "direct Awakening completes",
                 $"active {SceneManager.GetActiveScene().name}");
@@ -496,10 +468,6 @@ namespace TheLastSignal.Tests.E2E
             yield return WaitFrames(3);
             string scene = SceneManager.GetActiveScene().name;
             report.Info($"--- chapter {scene}");
-            npcStatesSeen.Clear();
-            trackedNpcs.Clear();
-            pendingHearing.Clear();
-            pendingReaction.Clear();
             if (!bot.Bind())
             {
                 Abort("player present", "no complete player in " + scene);
@@ -511,6 +479,8 @@ namespace TheLastSignal.Tests.E2E
             report.Check(session && session.IsPlaying && Mathf.Approximately(Time.timeScale, 1f), "session playing",
                 session ? $"{session.State} timeScale={Time.timeScale}" : "no GameSession");
             report.Check(objectives && objectives.StepCount > 0, "objectives present");
+            if (scene != "LastSignal")
+                npcs.CheckResidents(scene);
             if (!session || !objectives)
             {
                 aborted = true;
@@ -529,13 +499,32 @@ namespace TheLastSignal.Tests.E2E
                 report.Info("entry state " + state);
 
             // Pickups for items already owned must be hidden (BUG-F01 and the backup fuse).
+            int ownedFuses = 0;
             foreach (Pickup pickup in FindObjectsByType<Pickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (pickup.Config && pickup.Config.IsOwnedBy(bot.Inventory))
+                {
+                    if (pickup.Config.GrantsItem("fuse")) ownedFuses++;
                     report.Check(!pickup.gameObject.activeInHierarchy, "owned item pickup hidden", pickup.name);
+                }
+            if (scene == "Awakening" && carriedFromScene != null)
+                report.Check(ownedFuses == 1 && bot.Inventory.HasQuestItem("fuse"), "carried fuse has a hidden backup");
 
+            pendingChecks = RequiredChecks(scene, carriedFromScene != null);
             ProbeLockedInteractables();
             report.Info($"objectives start at step {objectives.CurrentIndex + 1}/{objectives.StepCount}");
         }
+
+        // Objective completion alone cannot prove that the runner actually exercised each interaction.
+        // The carried fuse auto-completes its step. The direct route must collect the backup instead.
+        internal static HashSet<string> RequiredChecks(string scene, bool carried) => scene switch
+        {
+            "ForgottenCity" => new() { "weapon", "supplies" },
+            "SilentHospital" => new() { "supplies", "fuse", "locked:fh_service_door", "fh_service_door" },
+            "Awakening" => new() { carried ? "supplies" : "fuse", "locked:aw_generator",
+                                   "aw_generator", "locked:aw_stairwell_door", "aw_stairwell_door" },
+            "LastSignal" => new() { "supplies", "ls_radio", "ls_survive" },
+            _ => throw new ArgumentException("Unexpected E2E chapter: " + scene)
+        };
 
         /// <summary>Doors and switches whose prerequisite is missing must refuse to open (rule probe).</summary>
         private void ProbeLockedInteractables()
@@ -546,14 +535,16 @@ namespace TheLastSignal.Tests.E2E
                 if (door.IsOpen || string.IsNullOrEmpty(door.EventId) || objectives.IsAvailable(door.EventId))
                     continue;
                 report.Intervention(E2EEvidence.ApiProbe, "try a locked door directly");
-                report.Check(!door.TryInteract(bot.Inventory), "door locked before its step", $"{door.name}: '{door.Prompt}'");
+                report.Check(!door.TryInteract(bot.Inventory), "door locked before its step", $"{door.name}: '{door.Prompt}'", E2EEvidence.ApiProbe);
+                pendingChecks.Remove("locked:" + door.EventId);
             }
             foreach (ObjectiveSwitch device in FindObjectsByType<ObjectiveSwitch>(FindObjectsSortMode.None))
             {
                 if (device.IsActivated || objectives.IsAvailable(device.EventId))
                     continue;
                 report.Intervention(E2EEvidence.ApiProbe, "try a switch before its step");
-                report.Check(!device.TryInteract(bot.Inventory), "switch refuses before its step", $"{device.name}: '{device.Prompt}'");
+                report.Check(!device.TryInteract(bot.Inventory), "switch refuses before its step", $"{device.name}: '{device.Prompt}'", E2EEvidence.ApiProbe);
+                pendingChecks.Remove("locked:" + device.EventId);
             }
         }
 
@@ -567,7 +558,9 @@ namespace TheLastSignal.Tests.E2E
             var objectives = FindFirstObjectByType<ObjectiveSystem>();
             int expectedNext = objectives.CurrentIndex;
             bool orderOk = true;
-            objectives.StepCompleted += index =>
+            string scene = SceneManager.GetActiveScene().name;
+            int stepCount = objectives.StepCount;
+            void OnStep(int index)
             {
                 if (index != expectedNext)
                 {
@@ -575,11 +568,29 @@ namespace TheLastSignal.Tests.E2E
                     report.Fail("objective order", $"completed step {index}, expected {expectedNext}");
                 }
                 expectedNext = index + 1;
-            };
-
-            if (collectSuppliesFirst)
-                yield return CollectSupplies(35f);
-            string scene = SceneManager.GetActiveScene().name;
+            }
+            objectives.StepCompleted += OnStep;
+            unsubscribe.Add(() => objectives.StepCompleted -= OnStep);
+            if (scene == "Awakening")
+            {
+                bot.CombatEnabled = false;
+                var generator = FindFirstObjectByType<ObjectiveSwitch>();
+                report.Check(generator && generator.EventId == "aw_generator", "generator present");
+            }
+            if (scene == "LastSignal" && bot.Health.Current < bot.Health.Maximum && bot.Inventory.HealthKits > 0)
+            {
+                int kits = bot.Inventory.HealthKits;
+                int hp = bot.Health.Current;
+                yield return input.Tap(Key.H);
+                report.Check(bot.Inventory.HealthKits == kits - 1 && bot.Health.Current > hp, "H uses one kit",
+                    $"HP {hp}->{bot.Health.Current}", E2EEvidence.VirtualKey);
+            }
+            else if (scene == "LastSignal")
+                report.Info("H NOT RUN: requires damage and a kit");
+            if (scene == "SilentHospital" || scene == "LastSignal")
+                yield return CollectSupplies();
+            if (scene == "SilentHospital")
+                yield return input.Bottle();
             int lastIndex = -1;
             float stepStart = Time.time;
             var result = new E2EResult();
@@ -622,8 +633,13 @@ namespace TheLastSignal.Tests.E2E
                 yield return null;
             }
 
-            report.Check(orderOk, "objective order", $"{scene} steps completed in sequence");
-            report.Info($"{scene} NPC states seen: {string.Join(",", npcStatesSeen)}; shots={bot.Shots} hits={bot.Hits} " +
+            foreach (string missing in pendingChecks)
+                report.Fail("missing interaction check", $"{scene}: {missing}");
+            report.Check(orderOk && expectedNext == stepCount, "objective order", $"{scene} {expectedNext}/{stepCount} in sequence");
+            if (scene == "ForgottenCity")
+                report.Check(input.Tutorials.SetEquals(new[] { "fc_tut_move", "fc_tut_jump", "fc_tut_run", "fc_tut_look" }),
+                    "all tutorial behaviors exercised");
+            report.Info($"{scene} NPC states seen: {(left() ? lastNpcStates : npcs.States)}; shots={bot.Shots} hits={bot.Hits} " +
                         $"kills={bot.Kills}");
         }
 
@@ -644,11 +660,23 @@ namespace TheLastSignal.Tests.E2E
                         result.Reason = $"no pickup provides '{step.Id}' and the player lacks it (softlock)";
                         yield break;
                     }
-                    yield return bot.Interact(source, source.GetComponent<Collider>(), result);
+                    if (step.Id == "weapon")
+                    {
+                        yield return bot.Interact(source, source.GetComponent<Collider>(), result, false, () => input.Weapon(source));
+                        if (result.Ok) yield return CollectSupplies();
+                    }
+                    else
+                    {
+                        yield return bot.Interact(source, source.GetComponent<Collider>(), result);
+                        report.Check(result.Ok && !source.gameObject.activeSelf && bot.Inventory.HasItem(step.Id),
+                            "objective pickup", step.Id, E2EEvidence.InputBypass);
+                    }
+                    if (result.Ok) pendingChecks.Remove(step.Id);
                     yield break;
                 }
                 case ObjectiveSequence.Kind.Survive:
                     yield return Survive(objectives, session, result);
+                    if (result.Ok) pendingChecks.Remove(step.Id);
                     yield break;
             }
 
@@ -657,28 +685,45 @@ namespace TheLastSignal.Tests.E2E
                 if (device.EventId == step.Id)
                 {
                     yield return bot.Interact(device, device.GetComponent<Collider>(), result);
+                    if (result.Ok) pendingChecks.Remove(step.Id);
+                    if (step.Id == "aw_generator")
+                    {
+                        bot.Stop();
+                        while (npcs.Waiting && !session.IsOver) yield return null;
+                        npcs.CheckGenerator();
+                        bot.CombatEnabled = true;
+                        if (ChapterCarryOver.HasState)
+                            yield return CollectSupplies();
+                    }
                     yield break;
                 }
             foreach (Door door in FindObjectsByType<Door>(FindObjectsSortMode.None))
                 if (door.EventId == step.Id)
                 {
                     var probe = new NavMeshPath();
-                    bool blockedBefore = DoorBlocksPath(door, probe);
+                    // Slide moves the panel vertically. Both probes must use the same points on the floor.
+                    bool sampled = DoorEndpoints(door, out Vector3 from, out Vector3 to);
+                    bool blocked = sampled && NavMesh.CalculatePath(from, to, NavMesh.AllAreas, probe) &&
+                                   (probe.status == NavMeshPathStatus.PathPartial || E2EPlayerBot.PathLength(probe) > 10f);
+                    string before = sampled ? probe.status.ToString() : "no endpoints";
                     yield return bot.Interact(door, door.GetComponent<Collider>(), result);
                     if (result.Ok)
                     {
                         yield return WaitSeconds(1f);
                         report.Check(door.IsOpen, "door opens", door.name);
-                        if (blockedBefore)
-                            report.Check(!DoorBlocksPath(door, probe), "door clears NavMesh path", door.name);
-                        else
-                            report.Info($"{door.name}: NavMesh path through the closed door was not blocked; path check skipped");
+                        bool cleared = sampled && NavMesh.CalculatePath(from, to, NavMesh.AllAreas, probe) &&
+                                       probe.status == NavMeshPathStatus.PathComplete && E2EPlayerBot.PathLength(probe) <= 10f;
+                        report.Check(blocked && cleared, "door clears NavMesh path",
+                            $"{door.name} {from:F1} to {to:F1}: {before} -> {probe.status}");
+                        pendingChecks.Remove(step.Id);
                     }
                     yield break;
                 }
             foreach (ObjectiveZone zone in FindObjectsByType<ObjectiveZone>(FindObjectsSortMode.None))
                 if (zone.EventId == step.Id)
                 {
+                    if (step.Id.StartsWith("fc_tut_", StringComparison.Ordinal))
+                        yield return input.Tutorial(step.Id);
                     yield return WalkInto(zone.GetComponent<Collider>(), StepDone, result, step.Id == "fc_tut_run");
                     yield break;
                 }
@@ -727,18 +772,21 @@ namespace TheLastSignal.Tests.E2E
                 result.Reason = $"entered {volume.name} area but its event did not fire";
         }
 
-        private bool DoorBlocksPath(Door door, NavMeshPath probe)
+        private static bool DoorEndpoints(Door door, out Vector3 from, out Vector3 to)
         {
             // Probe across the panel: along its thinnest horizontal axis.
             Vector3 scale = door.transform.lossyScale;
             Vector3 across = Mathf.Abs(scale.x) < Mathf.Abs(scale.z) ? door.transform.right : door.transform.forward;
             Vector3 a = door.transform.position + across * 2f;
             Vector3 b = door.transform.position - across * 2f;
+            from = to = default;
             if (!NavMesh.SamplePosition(a, out NavMeshHit ha, 1.5f, NavMesh.AllAreas) ||
                 !NavMesh.SamplePosition(b, out NavMeshHit hb, 1.5f, NavMesh.AllAreas))
                 return false;
-            NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, probe);
-            return probe.status != NavMeshPathStatus.PathComplete || E2EPlayerBot.PathLength(probe) > 10f;
+            from = ha.position;
+            to = hb.position;
+            return Vector3.Dot(from - door.transform.position, across) > 0 &&
+                   Vector3.Dot(to - door.transform.position, across) < 0;
         }
 
         private Pickup FindPickupFor(string itemId)
@@ -749,40 +797,56 @@ namespace TheLastSignal.Tests.E2E
             return null;
         }
 
-        /// <summary>Collects ammo, kits and bottles reachable within <paramref name="maxPath"/> metres, nearest first.</summary>
-        private IEnumerator CollectSupplies(float maxPath)
+        // Every supply must be tried. A full inventory must explicitly refuse without consuming the pickup.
+        private IEnumerator CollectSupplies()
         {
-            var tried = new HashSet<Pickup>();
+            var pending = new List<Pickup>();
+            foreach (Pickup pickup in FindObjectsByType<Pickup>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!pickup.Config)
+                    report.Fail("pickup config", pickup.name);
+                else if (pickup.Config.ItemKind is not (PickupConfig.Kind.QuestItem or PickupConfig.Kind.Weapon))
+                    pending.Add(pickup);
+            }
+            string scene = SceneManager.GetActiveScene().name;
+            int expected = scene switch { "SilentHospital" => 5, "Awakening" => 3, _ => 4 };
+            report.Check(pending.Count == expected, "supply count", $"{pending.Count}/{expected}");
             var result = new E2EResult();
-            while (!aborted && bot.Alive)
+            while (pending.Count > 0)
             {
                 Pickup best = null;
-                float bestLength = maxPath;
-                foreach (Pickup pickup in FindObjectsByType<Pickup>(FindObjectsSortMode.None))
-                {
-                    if (tried.Contains(pickup) || !pickup.Config ||
-                        pickup.Config.ItemKind is PickupConfig.Kind.QuestItem or PickupConfig.Kind.Weapon)
-                        continue;
-                    if (pickup.Config.ItemKind == PickupConfig.Kind.Bottle && bot.Inventory.Bottles >= bot.Inventory.BottleCapacity)
-                        continue;
-                    if (bot.TryReachablePoint(pickup.transform.position, 2f, out _, out float length) && length < bestLength)
+                float shortest = float.PositiveInfinity;
+                foreach (var pickup in pending)
+                    if (pickup.isActiveAndEnabled &&
+                        bot.TryReachablePoint(pickup.transform.position, 2f, out _, out float length) && length < shortest)
                     {
                         best = pickup;
-                        bestLength = length;
+                        shortest = length;
                     }
-                }
-                if (!best)
+                if (!best || !bot.Alive)
+                {
+                    foreach (var pickup in pending) report.Fail("unreachable or inactive supply", pickup.name);
                     yield break;
-                tried.Add(best);
+                }
+                pending.Remove(best);
                 yield return bot.Interact(best, best.GetComponent<Collider>(), result, false);
-                // Compare with the state on the interaction frame: fighting on the way also changes ammo.
-                string after = E2EPlayerBot.Describe(bot.Health, bot.Inventory);
-                if (result.Ok)
-                    report.Check(bot.StateBeforeInteract != after && !best.gameObject.activeSelf, "pickup collected",
-                        $"{best.name}: {bot.StateBeforeInteract} -> {after}");
-                else
-                    report.Info($"pickup {best.name} not collected: {result.Reason}");
+                int before = bot.CountBeforeInteract;
+                var kind = best.Config.ItemKind;
+                int after = bot.SupplyCount(kind);
+                int cap = kind switch
+                {
+                    PickupConfig.Kind.Ammo => bot.Inventory.AmmoCapacity,
+                    PickupConfig.Kind.HealthKit => bot.Inventory.KitCapacity,
+                    _ => bot.Inventory.BottleCapacity
+                };
+                int grant = kind == PickupConfig.Kind.Ammo ? best.Config.AmmoAmount : 1;
+                bool full = before == cap;
+                bool ok = full ? !result.Ok && after == cap && best.isActiveAndEnabled :
+                    before >= 0 && result.Ok && after > before && after == Mathf.Min(before + grant, cap) && !best.gameObject.activeSelf;
+                report.Check(ok, full ? "pickup refused at capacity" : "pickup collected",
+                    $"{best.name}: {before}->{after}/{cap} {result.Reason}", E2EEvidence.InputBypass);
             }
+            pendingChecks.Remove("supplies");
         }
 
         // ================================================================ final chapter
@@ -795,19 +859,22 @@ namespace TheLastSignal.Tests.E2E
             Vector3 holdPoint = spawner && spawner.RallyPoint ? spawner.RallyPoint.position : bot.Position;
             report.Check(objectives.TimeRemaining > 0f, "survival timer started", $"{objectives.TimeRemaining:F0}s");
 
+            report.Check(radio && spawner && spawner.HasStarted && spawner.EntryCount == 4, "radio starts configured wave");
             if (radio && spawner)
             {
                 int spawned = spawner.SpawnedCount;
                 report.Intervention(E2EEvidence.ApiProbe, "repeat radio activation and spawner Begin");
-                report.Check(!radio.TryInteract(bot.Inventory), "radio activates once", radio.Prompt);
+                report.Check(!radio.TryInteract(bot.Inventory), "radio activates once", radio.Prompt, E2EEvidence.ApiProbe);
                 spawner.Begin();
-                report.Check(spawner.SpawnedCount == spawned, "wave starts once", $"spawned {spawner.SpawnedCount}");
+                report.Check(spawner.SpawnedCount == spawned, "wave starts once", $"spawned {spawner.SpawnedCount}", E2EEvidence.ApiProbe);
             }
 
             float pauseAt = Time.time + 8f;
             yield return bot.Hold(holdPoint, () => session.IsOver || objectives.IsComplete || Time.time >= pauseAt, 30f);
             if (session.IsPlaying)
                 yield return PauseProbe(session, objectives, spawner);
+            else
+                report.Fail("pause coverage", "session ended before pause");
 
             yield return bot.Hold(holdPoint, () => session.IsOver || objectives.IsComplete, 400f);
             result.Ok = session.IsOver;
@@ -819,39 +886,45 @@ namespace TheLastSignal.Tests.E2E
         private void CheckWave(EnemyWaveSpawner spawner)
         {
             if (!spawner)
+            {
+                report.Fail("wave", "missing spawner");
                 return;
+            }
             report.Check(spawner.SpawnedCount + spawner.SkippedCount <= spawner.EntryCount, "wave bounded",
                 $"spawned {spawner.SpawnedCount}, skipped {spawner.SkippedCount}, entries {spawner.EntryCount}");
             report.Check(spawner.SkippedCount == 0, "no unreachable spawn points", $"skipped {spawner.SkippedCount}");
-            foreach (NpcBrain npc in spawner.GetComponentsInChildren<NpcBrain>(true))
-            {
-                var agent = npc.GetComponent<NavMeshAgent>();
-                report.Check(npc.IsDead || (agent && agent.isOnNavMesh), "spawned NPC on NavMesh", $"{npc.name} {npc.State}");
-            }
+            npcs.CheckWave(spawner, true);
         }
 
-        /// <summary>Pause (the Escape action's effect) must freeze the timer, NPCs and spawns.</summary>
         private IEnumerator PauseProbe(GameSession session, ObjectiveSystem objectives, EnemyWaveSpawner spawner)
         {
-            report.Intervention(E2EEvidence.InputBypass, "pause and resume through GameSession (Escape skipped)");
-            session.Pause();
+            yield return input.Tap(Key.Escape);
             float timer = objectives.TimeRemaining;
             int spawned = spawner ? spawner.SpawnedCount : 0;
             var positions = new Dictionary<NpcBrain, Vector3>();
             foreach (NpcBrain npc in FindObjectsByType<NpcBrain>(FindObjectsSortMode.None))
-                positions[npc] = npc.transform.position;
+                if (!npc.IsDead) positions[npc] = npc.transform.position;
             for (int i = 0; i < 100; i++)
                 yield return null;
             float moved = 0f;
             foreach (var pair in positions)
-                if (pair.Key)
-                    moved = Mathf.Max(moved, Vector3.Distance(pair.Value, pair.Key.transform.position));
-            report.Check(session.State == GameState.Paused && Time.timeScale == 0f, "pause state", $"{session.State} timeScale={Time.timeScale}");
+                moved = !pair.Key || pair.Key.IsDead ? float.PositiveInfinity :
+                    Mathf.Max(moved, Vector3.Distance(pair.Value, pair.Key.transform.position));
+            report.Check(session.State == GameState.Paused && Time.timeScale == 0f, "pause state", $"{session.State} timeScale={Time.timeScale}", E2EEvidence.VirtualKey);
             report.Check(Mathf.Approximately(timer, objectives.TimeRemaining), "timer frozen in pause", $"{timer:F2} -> {objectives.TimeRemaining:F2}");
-            report.Check(moved < 0.01f, "NPCs frozen in pause", $"max move {moved:F3} m over 100 frames");
-            report.Check(!spawner || spawner.SpawnedCount == spawned, "no spawns in pause");
-            session.Resume();
-            report.Check(session.IsPlaying && Time.timeScale == 1f, "resume", $"{session.State}");
+            report.Check(positions.Count > 0 && moved < 0.01f, "NPCs frozen in pause", $"max move {moved:F3} m over 100 frames");
+            report.Check(spawner && spawner.SpawnedCount == spawned, "no spawns in pause");
+            yield return input.Tap(Key.Escape);
+            bool resumed = session.IsPlaying && Time.timeScale == 1f;
+            report.Check(resumed, "resume", $"{session.State}", E2EEvidence.VirtualKey);
+            if (!resumed) aborted = true;
+        }
+
+        private void TrackStates(GameSession session, List<string> states)
+        {
+            void Changed(GameState previous, GameState next) => states.Add(next.ToString());
+            session.StateChanged += Changed;
+            unsubscribe.Add(() => session.StateChanged -= Changed);
         }
 
         private IEnumerator FinalChapter()
@@ -860,18 +933,18 @@ namespace TheLastSignal.Tests.E2E
             int loadsBefore = sceneLoads;
             var session = FindFirstObjectByType<GameSession>();
             var states = new List<string>();
-            session.StateChanged += (_, next) => states.Add(next.ToString());
+            TrackStates(session, states);
             yield return RunObjectives(() => sceneLoads != loadsBefore, null);
             if (aborted)
                 yield break;
             var objectives = FindFirstObjectByType<ObjectiveSystem>();
-            report.Check(session.State == GameState.Won, "victory at timer end", $"{session.State}, timer {objectives.TimeRemaining:F1}");
+            report.Check(session.State == GameState.Won && objectives.IsComplete && objectives.TimeRemaining == 0 && states.FindAll(s => s == "Won").Count == 1, "victory at timer end", $"{session.State}, timer {objectives.TimeRemaining:F1}");
             report.Check(!states.Contains("Lost"), "no defeat with victory", string.Join(">", states));
             report.Intervention(E2EEvidence.ApiProbe, "lethal damage after victory");
             int hp = bot.Health.Current;
             bot.Health.ApplyDamage(bot.Health.Maximum * 2);
             yield return WaitFrames(2);
-            report.Check(session.State == GameState.Won, "victory is final", $"{session.State} (player hp before {hp})");
+            report.Check(session.State == GameState.Won, "victory is final", $"{session.State} (player hp before {hp})", E2EEvidence.ApiProbe);
 
             yield return RestartAndCheck(session, entry, "after victory");
             if (aborted)
@@ -883,7 +956,7 @@ namespace TheLastSignal.Tests.E2E
             var spawner = FindFirstObjectByType<EnemyWaveSpawner>();
             var radio = FindFirstObjectByType<ObjectiveSwitch>();
             states.Clear();
-            session.StateChanged += (_, next) => states.Add(next.ToString());
+            TrackStates(session, states);
             var result = new E2EResult();
             yield return bot.Interact(radio, radio.GetComponent<Collider>(), result);
             if (!result.Ok)
@@ -900,10 +973,11 @@ namespace TheLastSignal.Tests.E2E
             bot.CombatEnabled = true;
             bot.UseKits = true;
             if (session.State == GameState.Won)
-                report.Issue("defeat run", "idle player survived the whole timer; defeat not exercised");
+                report.Fail("defeat run", "idle player survived the whole timer; defeat not exercised");
             else
             {
-                report.Check(session.State == GameState.Lost, "defeat on death", $"{session.State}");
+                npcs.CheckWave(spawner, false);
+                report.Check(session.State == GameState.Lost && states.FindAll(s => s == "Lost").Count == 1 && bot.Health.IsDead, "defeat on death", $"{session.State}");
                 float timer = objectives.TimeRemaining;
                 int spawned = spawner.SpawnedCount;
                 yield return WaitSeconds(0.5f);
@@ -919,10 +993,9 @@ namespace TheLastSignal.Tests.E2E
 
         private IEnumerator RestartAndCheck(GameSession session, string entry, string label)
         {
-            report.Intervention(E2EEvidence.InputBypass, "restart through GameSession.Restart (R skipped)");
             string scene = SceneManager.GetActiveScene().name;
             int before = sceneLoads;
-            session.Restart();
+            yield return input.Tap(Key.R);
             for (int i = 0; i < 300 && sceneLoads == before; i++)
                 yield return null;
             yield return WaitFrames(4);
@@ -936,7 +1009,8 @@ namespace TheLastSignal.Tests.E2E
             var spawner = FindFirstObjectByType<EnemyWaveSpawner>();
             var radio = FindFirstObjectByType<ObjectiveSwitch>();
             string state = E2EPlayerBot.Describe(bot.Health, bot.Inventory);
-            report.Check(SceneManager.GetActiveScene().name == scene, "restart reloads chapter " + label);
+            report.Check(sceneLoads == before + 1 && session != newSession && SceneManager.GetActiveScene().name == scene,
+                "restart reloads chapter " + label, "R", E2EEvidence.VirtualKey);
             report.Check(state == entry, "restart restores entry state " + label, $"entry {entry} -> {state}");
             report.Check(newSession.IsPlaying && Time.timeScale == 1f, "restart resumes play " + label);
             report.Check(objectives.CurrentIndex == 0 && (!radio || !radio.IsActivated) && (!spawner || !spawner.HasStarted),

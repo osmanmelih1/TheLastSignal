@@ -11,7 +11,9 @@ namespace TheLastSignal.Interaction
         private bool consumed;
 
         public string Prompt => config ? config.Prompt : string.Empty;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public PickupConfig Config => config;
+#endif
 
         // Runs after GameSession restores a carried-over chapter state (execution order -50).
         private void Start()

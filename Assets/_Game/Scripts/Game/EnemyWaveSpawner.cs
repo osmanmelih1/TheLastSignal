@@ -43,8 +43,10 @@ namespace TheLastSignal.Game
         public int SpawnedCount { get; private set; }
         public int SkippedCount { get; private set; }
         public bool HasStarted => started;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public int EntryCount => entries.Length;
         public Transform RallyPoint => rallyPoint;
+#endif
         public bool IsFinished => started && SpawnedCount + SkippedCount >= entries.Length;
 
         private void Awake()

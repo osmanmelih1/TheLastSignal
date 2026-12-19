@@ -16,11 +16,14 @@ namespace TheLastSignal.Config
         [SerializeField] private string questItemId;
 
         public string Prompt => prompt;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public Kind ItemKind => kind;
 
         /// <summary>True when collecting this pickup gives the item an objective collects by <paramref name="itemId"/>.</summary>
         public bool GrantsItem(string itemId) =>
             kind == Kind.Weapon ? itemId == Inventory.WeaponItemId : kind == Kind.QuestItem && itemId == questItemId;
+        public int AmmoAmount => ammoAmount;
+#endif
 
         /// <summary>True when the player already owns this one-of-a-kind item (quest item or weapon).</summary>
         public bool IsOwnedBy(Inventory inventory) => inventory && kind switch

@@ -25,6 +25,10 @@ namespace TheLastSignal.Player
         public int HealthKits { get; private set; }
         public int Bottles { get; private set; }
         public bool HasWeapon { get; private set; }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public int KitCapacity => kitCapacity;
+        public int AmmoCapacity => ammoCapacity;
+#endif
         public int BottleCapacity => bottleCapacity;
         public int QuestItemCount => questItems.Count;
         public event Action OnChanged;

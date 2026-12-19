@@ -74,6 +74,8 @@ namespace TheLastSignal.Audio
                     Debug.LogException(exception);
                 }
             }
+            // The static delivery snapshot must not retain unsubscribed scene or E2E listeners.
+            delivery.Clear();
         }
 
         public static void Publish(Vector3 position, float radius, SoundKind kind, GameObject source) =>

@@ -46,8 +46,15 @@ namespace TheLastSignal.Tests.E2E
         public int Kills { get; set; }
         public int StuckEvents { get; set; }
         public int Teleports { get; set; }
-        /// <summary>Player state on the frame of the last interaction, before it took effect.</summary>
-        public string StateBeforeInteract { get; private set; } = "";
+        /// <summary>Supply count on the interaction frame, after any combat on the way.</summary>
+        public int CountBeforeInteract { get; private set; }
+        public int SupplyCount(Config.PickupConfig.Kind kind) => kind switch
+        {
+            Config.PickupConfig.Kind.Ammo => Inventory.Ammo,
+            Config.PickupConfig.Kind.HealthKit => Inventory.HealthKits,
+            Config.PickupConfig.Kind.Bottle => Inventory.Bottles,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind))
+        };
 
         public E2EPlayerBot(E2EReport report) => this.report = report;
 
@@ -58,6 +65,7 @@ namespace TheLastSignal.Tests.E2E
         /// <summary>Finds the player of the active scene. Call after every scene load.</summary>
         public bool Bind()
         {
+            Release();
             Player = GameObject.FindWithTag("Player");
             if (!Player)
                 return false;
@@ -67,15 +75,22 @@ namespace TheLastSignal.Tests.E2E
             Inventory = Player.GetComponent<Inventory>();
             Health = Player.GetComponent<Health>();
             Weapon = Player.GetComponent<Weapon>();
-            Weapon.OnHit += _ => Hits++;
+            if (!Weapon)
+                return false;
+            Weapon.OnHit += CountHit;
+            report.Intervention(E2EEvidence.InputBypass, "route and aim via scripted motor and camera");
             npcCacheTime = -1f;
             Stop();
             return Motor && Camera && Interactor && Inventory && Health && Weapon;
         }
 
+        private void CountHit(bool lethal) => Hits++;
+
         /// <summary>Releases the scripted input so device input works again.</summary>
         public void Release()
         {
+            if (!ReferenceEquals(Weapon, null))
+                Weapon.OnHit -= CountHit;
             if (!Motor)
                 return;
             Motor.ScriptedMove = null;
@@ -253,9 +268,11 @@ namespace TheLastSignal.Tests.E2E
         /// Walks up to an interactable, looks at it and uses it through <see cref="Interactor"/>, which applies the
         /// real range and line-of-sight rules. The Hold E timing is skipped.
         /// </summary>
-        public IEnumerator Interact(IInteractable target, Collider body, E2EResult result, bool allowArtificial = true)
+        public IEnumerator Interact(IInteractable target, Collider body, E2EResult result, bool allowArtificial = true,
+            Func<IEnumerator> deviceInteraction = null)
         {
             result.Reset();
+            CountBeforeInteract = -1;
             var walk = new E2EResult();
             for (int attempt = 0; attempt < 3 && !result.Ok; attempt++)
             {
@@ -281,8 +298,16 @@ namespace TheLastSignal.Tests.E2E
 
                 if (ReferenceEquals(Interactor.GetTarget(), target))
                 {
+                    if (deviceInteraction != null)
+                    {
+                        yield return deviceInteraction();
+                        result.Ok = !body.gameObject.activeSelf;
+                        result.Reason = result.Ok ? "" : "device interaction did not consume " + body.name;
+                        yield break;
+                    }
+                    if (target is Pickup pickup && !allowArtificial)
+                        CountBeforeInteract = SupplyCount(pickup.Config.ItemKind);
                     report.Intervention(E2EEvidence.InputBypass, "interact through Interactor (Hold E timing skipped)");
-                    StateBeforeInteract = Describe(Health, Inventory);
                     result.Ok = Interactor.TryInteract();
                     if (!result.Ok)
                     {
@@ -296,7 +321,6 @@ namespace TheLastSignal.Tests.E2E
             {
                 report.Issue("interact aim", $"could not target {body.name} with the camera ray from {Position:F1}");
                 report.Intervention(E2EEvidence.Artificial, $"direct TryInteract on {body.name}");
-                StateBeforeInteract = Describe(Health, Inventory);
                 result.Ok = target.TryInteract(Inventory);
                 result.Reason = result.Ok ? "" : $"{body.name} refused direct use: '{target.Prompt}'";
             }
