@@ -447,3 +447,29 @@ VERIFIED (AI-REPORTED): compile clean, Console has no errors or warnings; offlin
 ### QUALITY-05.3 audio checkpoint — 2026-12-19
 
 TEAM-REPORTED manual listening results for QUALITY-05/05.2: dry fire PASS; Credits PASS; NPC voices accepted for now (OPEN-A03, may improve later); bottle break sometimes heard, sometimes not, cause unverified (BUG-A01 OPEN, not fixed); tension music change not clearly noticeable (OPEN-A02, review in the next QA). Master/Music/SFX settings PASS (QUALITY-05.2). No new development. QUALITY-05 and 05.2 committed together on `integration/core`. Full Editor E2E, wave-cap and standalone regressions for the 05.2 changes NOT RUN, deferred to the next batch QA; the last full results (241/241 Editor and standalone, 56/56 wave-cap) predate 05.2.
+
+### BLENDER-03 — RelayCrate pilot
+
+2026-12-20 · AI-REPORTED · `dev/osman-blender-03` from `2fd0eff`. Osman selected the scope and approved the isolated pilot. Codex verified BLENDER-02, imported GEN-M01, created the prefab and test scene through local Unity MCP, measured renders and updated the registry. Osman approved the visual and technical pilot at BLENDER-03.2. Independent review remains pending.
+
+- `Get-FileHash` and the existing Blender Python runtime verified the source, FBX data, 2,594 non-overlapping UV charts and all packed pixels against Metallic, AO and Roughness. Unity uses sRGB BaseColor (BC7), tangent-space Normal (BC5, green unchanged), linear URP (BC7, R metallic, G occlusion, A smoothness). Metallic alpha scale 1. All three have 12 mip levels. Shared URP/Lit, one submesh per LOD, imported normals and MikkTSpace tangents.
+- Reopened `Assets/_Game/Tests/RelayCrate/RelayCratePilot.unity` outside Build Settings. Toggle `Additional 99` for the count comparison. For detail, disable that group and Grid Camera, enable Detail Camera. The 100 prefab links, 300 mesh and material bindings, UV0, normals, tangents and 300 axis raycasts passed. The single World-layer box has a bottom-centred pivot on the prefab and centre (0, 0.36, 0) m.
+- At vertical FOV 32°, PC LOD bias 2, tested 3% either side of the 46%, 18% and 1.8% thresholds. Automatic renders matched forced references pixel-for-pixel at 8.825/9.371 m (0→1), 22.552/23.947 m (1→2) and 225.520/239.469 m (2→culled). The close automatic view matched LOD0. The number and stripes remain legible up close. Forced LOD2 flattens the lid vents and simplifies the strap ends.
+- Unity 6000.3.30f1 Edit Mode, PC_RPAsset, RTX 3060 Laptop, same 1920×1080 Grid Camera at 44°. Timed `Camera.Render` batches with a final one-pixel readback. Warmed each count for 90 renders, then alternated order over nine runs, each with 12 warmups and 60 timed renders. All instances in view. The predicted forced LOD mix reproduced both automatic frames exactly. Triangle counts cover crate geometry only. RGB error is full-frame mean absolute channel difference from forced LOD0, range 0–255.
+
+| Crates | LOD0 / 1 / 2 | Triangles | RGB error | Median ms/render | Run range ms |
+|---|---|---|---|---|---|
+| 1 | 0 / 0 / 1 | 384 | 0.026 | 1.377 | 1.282–1.641 |
+| 100 | 0 / 6 / 94 | 43,512 | 2.961 | 1.886 | 1.681–2.619 |
+
+Local evidence in `Logs/BLENDER-03/` includes `compare.html`, PNGs, `renders-warm.csv`, `grid-check.txt`, `transitions.csv` (3 means hidden) and `validation.txt`. Initial `renders.csv` is superseded. The first cleanup attempted to reset 99 disabled groups. The corrected run restored active state first and added no warnings. One MCP WebSocket warning recovered. No Unity Console errors or project compile failures. Unity rewrote a Listener colour and URP settings line endings during asset saves. With explicit approval, verified both hashes and restored just those two paths with `git restore --worktree`. Checked `git diff --stat` and `git status --short --branch --untracked-files=all`. The pilot remained local until the BLENDER-03.2 checkpoint.
+
+#### BLENDER-03.2 — Visual and technical checkpoint
+
+2026-12-20 · STUDENT-CONFIRMED by Osman. The pilot is approved. The close view retains the readable 07 marking, orange stripes and latch detail. LOD2 simplifies the lid vents and strap ends at distance. All 100 crates fit in the grid view. Visual references from BLENDER-03.1 are `detail-LOD0.png`, `detail-LOD2.png`, `grid-100.png` and `switch-0-near.png` in the local evidence folder. The last image shows the prefab through a Unity camera. The screenshots stay outside Git.
+
+Future models should use photorealistic, aged and worn PBR surfaces. Keep this approved RelayCrate unchanged. Production placement requires separate review.
+
+AI-REPORTED by Codex. The 12 new GUIDs are unique under Assets. Unity resolved the prefab and scene dependencies within the pilot folders, built-in resources and existing URP package. The six FBX and PNG hashes match BLENDER-02 and use Git LFS filters. Scope is limited to both RelayCrate folders, their metadata and these two records.
+
+Standalone performance **NOT RUN**. Second PC tests **NOT RUN**. Play Mode, E2E and production integration **NOT RUN**. Check visible transitions on the second PC before placement. If rollback is approved, revert only the BLENDER-03.2 commit and keep BLENDER-02 sources intact.
