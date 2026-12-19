@@ -119,7 +119,7 @@ namespace TheLastSignal.Player
             Vector2 input = look.ReadValue<Vector2>();
             // Pointer delta is already accumulated for this frame. A stick supplies a rate.
             float scale = look.activeControl?.device is Pointer
-                ? mouseSensitivity
+                ? mouseSensitivity * Game.GameSettings.MouseSensitivity
                 : stickSensitivity * Time.deltaTime;
             yaw = Mathf.Repeat(yaw + input.x * scale, 360f);
             // In Unity positive X rotation points down, so upward input reduces pitch.

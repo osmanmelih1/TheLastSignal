@@ -36,6 +36,8 @@ namespace TheLastSignal.Game
         public bool IsPlaying => State == GameState.Playing;
         public bool IsOver => State == GameState.Won || State == GameState.Lost;
         public Health PlayerHealth => playerHealth;
+        /// <summary>Set by the interface while one of its pages (such as Settings) owns the Escape key.</summary>
+        public bool UiHandlesEscape { get; set; }
 
         public event Action<GameState, GameState> StateChanged;
 
@@ -94,15 +96,15 @@ namespace TheLastSignal.Game
         private void Update()
         {
             Keyboard keyboard = Keyboard.current;
-            if (keyboard == null)
+            if (keyboard == null || SceneFlow.IsTransitioning)
                 return;
 
-            if (keyboard.escapeKey.wasPressedThisFrame)
+            if (keyboard.escapeKey.wasPressedThisFrame && !UiHandlesEscape)
             {
                 if (State == GameState.Playing) Pause();
                 else if (State == GameState.Paused) Resume();
             }
-            else if (keyboard.rKey.wasPressedThisFrame && State != GameState.Playing)
+            else if (keyboard.rKey.wasPressedThisFrame && State != GameState.Playing && !UiHandlesEscape)
                 Restart();
         }
 

@@ -23,7 +23,7 @@ namespace TheLastSignal.Tests.E2E
     /// (optionally <c>-tlsE2EReport &lt;path&gt;</c>). Not compiled into release builds.
     /// </summary>
     [DefaultExecutionOrder(100)]
-    public sealed class E2ERunner : MonoBehaviour
+    public sealed partial class E2ERunner : MonoBehaviour
     {
         public static readonly string[] ChapterOrder = { "ForgottenCity", "SilentHospital", "Awakening", "LastSignal" };
         private const float StepTimeout = 180f;
@@ -365,10 +365,11 @@ namespace TheLastSignal.Tests.E2E
 
         private IEnumerator FullPlaythrough()
         {
-            report.Info("=== scenario full: new game from ForgottenCity to LastSignal victory, restart, defeat, restart");
-            ChapterCarryOver.Clear();
-            report.Intervention(E2EEvidence.ApiProbe, "load ForgottenCity as a new game");
-            yield return LoadScene(ChapterOrder[0]);
+            report.Info("=== scenario full: MainMenu, settings, New Game, ForgottenCity to LastSignal victory, restart, " +
+                        "defeat, restart, pause Main Menu");
+            yield return MainMenuToNewGame();
+            if (aborted)
+                yield break;
 
             for (int chapter = 0; chapter < ChapterOrder.Length && !aborted; chapter++)
             {
@@ -388,6 +389,8 @@ namespace TheLastSignal.Tests.E2E
                 if (expected == "LastSignal")
                 {
                     yield return FinalChapter();
+                    if (!aborted)
+                        yield return PauseToMainMenu();
                     yield break;
                 }
 
@@ -668,6 +671,7 @@ namespace TheLastSignal.Tests.E2E
             report.Check(objectives && objectives.StepCount > 0, "objectives present");
             if (scene != "LastSignal")
                 npcs.CheckResidents(scene);
+            CheckChapterInterface(scene);
             if (!session || !objectives)
             {
                 aborted = true;
@@ -1102,10 +1106,16 @@ namespace TheLastSignal.Tests.E2E
             report.Check(Mathf.Approximately(timer, objectives.TimeRemaining), "timer frozen in pause", $"{timer:F2} -> {objectives.TimeRemaining:F2}");
             report.Check(positions.Count > 0 && moved < 0.01f, "NPCs frozen in pause", $"max move {moved:F3} m over 100 frames");
             report.Check(spawner && spawner.SpawnedCount == spawned, "no spawns in pause");
+            yield return PauseMenuChecks(session);
             yield return input.Tap(Key.Escape);
             bool resumed = session.IsPlaying && Time.timeScale == 1f;
             report.Check(resumed, "resume", $"{session.State}", E2EEvidence.VirtualKey);
             if (!resumed) aborted = true;
+            else
+            {
+                yield return WaitFrames(2);
+                CheckResumed();
+            }
         }
 
         private void TrackStates(GameSession session, List<string> states)
@@ -1128,6 +1138,8 @@ namespace TheLastSignal.Tests.E2E
             var objectives = FindFirstObjectByType<ObjectiveSystem>();
             report.Check(session.State == GameState.Won && objectives.IsComplete && objectives.TimeRemaining == 0 && states.FindAll(s => s == "Won").Count == 1, "victory at timer end", $"{session.State}, timer {objectives.TimeRemaining:F1}");
             report.Check(!states.Contains("Lost"), "no defeat with victory", string.Join(">", states));
+            yield return WaitFrames(3);
+            CheckEndScreen(true);
             report.Intervention(E2EEvidence.ApiProbe, "lethal damage after victory");
             int hp = bot.Health.Current;
             bot.Health.ApplyDamage(bot.Health.Maximum * 2);
@@ -1175,15 +1187,17 @@ namespace TheLastSignal.Tests.E2E
                     "timer stops after defeat", $"{timer:F1} -> {objectives.TimeRemaining:F1}");
                 report.Check(spawner.SpawnedCount == spawned, "no spawns after defeat", $"{spawned} -> {spawner.SpawnedCount}");
                 report.Check(!states.Contains("Won"), "no victory with defeat", string.Join(">", states));
+                CheckEndScreen(false);
             }
-            yield return RestartAndCheck(session, entry, "after defeat");
+            // The defeat restart uses the end screen's Restart Chapter button; the victory restart used R.
+            yield return RestartAndCheck(session, entry, "after defeat", Key.Enter);
         }
 
-        private IEnumerator RestartAndCheck(GameSession session, string entry, string label)
+        private IEnumerator RestartAndCheck(GameSession session, string entry, string label, Key key = Key.R)
         {
             string scene = SceneManager.GetActiveScene().name;
             int before = sceneLoads;
-            yield return input.Tap(Key.R);
+            yield return input.Tap(key);
             for (int i = 0; i < 300 && sceneLoads == before; i++)
                 yield return null;
             yield return WaitFrames(4);
@@ -1198,7 +1212,7 @@ namespace TheLastSignal.Tests.E2E
             var radio = FindFirstObjectByType<ObjectiveSwitch>();
             string state = E2EPlayerBot.Describe(bot.Health, bot.Inventory);
             report.Check(sceneLoads == before + 1 && session != newSession && SceneManager.GetActiveScene().name == scene,
-                "restart reloads chapter " + label, "R", E2EEvidence.VirtualKey);
+                "restart reloads chapter " + label, key == Key.R ? "R" : "Restart Chapter button (Enter)", E2EEvidence.VirtualKey);
             report.Check(state == entry, "restart restores entry state " + label, $"entry {entry} -> {state}");
             report.Check(newSession.IsPlaying && Time.timeScale == 1f, "restart resumes play " + label);
             report.Check(objectives.CurrentIndex == 0 && (!radio || !radio.IsActivated) && (!spawner || !spawner.HasStarted),

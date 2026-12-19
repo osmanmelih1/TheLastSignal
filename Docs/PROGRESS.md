@@ -404,3 +404,16 @@ Regression: Editor TEST-E2E01 `all` PASS 178/0/0/0 (`Logs/E2E/e2e-report-2026121
 ### QUALITY-03.4 final checkpoint — 2026-12-19
 
 QUALITY-03.2 and 03.3 committed on `integration/core` without new test runs. Evidence kept: Editor `all` 178/178 (`Logs/E2E/e2e-report-20261219-202147.txt`), standalone development `all` 178/178 (`Logs/QUALITY-03/standalone1.txt`, before the test-only `wave-cap` addition), Editor `wave-cap` 49/49 (`Logs/E2E/e2e-report-20261219-202044.txt`). TASKS: Awakening alarm spawn and LastSignal wave density moved from open to closed (AI-REPORTED). Still NOT RUN: standalone `wave-cap`, human difficulty playtest on a physical device, performance.
+
+### QUALITY-04 professional UI, main menu and game flow — 2026-12-19
+
+Claude Code, on `integration/core` fea3289; committed in the QUALITY-04 final checkpoint after Osman approved the visuals from the screenshots. No geometry, NavMesh, marker, atmosphere or balance change; chapter scenes not modified. No external assets or packages (OS fonts, code-built uGUI, procedural UI audio).
+
+- New `MainMenu` scene (Build Settings index 0, built by `The Last Signal/UI/Build Main Menu Scene And Mixer`): LastSignal sky backdrop with slow camera drift, title, NEW GAME / SETTINGS / CREDITS / QUIT, keyboard and mouse navigation.
+- `SceneFlow`: New Game clears `ChapterCarryOver`; Main Menu and New Game fade on unscaled time. Restart Chapter keeps the existing reload of the chapter entry state. Chapter exits keep their instant load.
+- Settings (`GameSettings`, `SettingsPanel`): master/music/SFX through `Assets/_Game/Audio/Resources/MainMixer.mixer` (exposed `MasterVolume`, `MusicVolume`, `SFXVolume`), mouse sensitivity multiplier, PlayerPrefs `TLS.Settings.*`.
+- `SessionHud` rebuilt: objective panel (auto height), evacuation timer, chapter title cards, pause menu (Resume, Restart Chapter, Settings, Main Menu), cinematic Won/Lost screens. `SandboxHud` rebuilt: health segments and damage vignette, ammo, kits, bottles, quest items, interaction hold bar, hitmarker, notification stack. HUD hides while paused or over. `GameSession` gives Esc to an open settings page first.
+- Scaling: CanvasScaler 1920×1080 reference, match 0.5; checked in screenshots at 720p, 1080p and 1440p.
+- Fix found by standalone run: hover selection only follows a moving mouse, so a page opening under a resting cursor keeps the keyboard focus.
+
+VERIFIED (AI-REPORTED): Editor TEST-E2E01 `all` PASS 204/0/0/0 (`Logs/E2E/e2e-report-20261219-205056.txt`); Windows development build 0 errors/0 warnings, standalone `all` exit 0 PASS 204 (`Logs/QUALITY-04/standalone2.txt`; first standalone run `standalone1.txt` failed 3 settings checks before the hover fix); standalone `wave-cap` exit 0 PASS 50 (`Logs/QUALITY-04/standalone-wavecap.txt`, 49 earlier checks + title card/HUD). Editor `wave-cap` rerun stalled because the unfocused Editor stopped ticking frames and was stopped: NOT RUN in the Editor for QUALITY-04. The E2E run now starts in MainMenu. OPEN-B01 reproduced and restored from `Logs/QUALITY-04/prebuild-settings.tar`; float-only M_Listener reserialization reverted. Screenshots: `Logs/QUALITY-04/screens`. NOT RUN: physical keyboard/mouse playtest, audio listening test, performance, second PC.

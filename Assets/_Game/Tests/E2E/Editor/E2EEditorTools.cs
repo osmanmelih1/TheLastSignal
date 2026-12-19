@@ -27,12 +27,13 @@ namespace TheLastSignal.Tests.E2E.Editor
         [MenuItem("The Last Signal/E2E/Run LastSignal wave cap check (Play Mode)")]
         public static void RunWaveCap() => RunInPlayMode("wave-cap");
 
-        /// <summary>Opens the first chapter and enters Play Mode; the runner starts itself and exits Play Mode when done.</summary>
+        /// <summary>Opens the MainMenu scene and enters Play Mode; the runner starts itself and exits Play Mode when done.</summary>
         public static void RunInPlayMode(string scenario)
         {
             if (EditorApplication.isPlaying || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
-            EditorSceneManager.OpenScene("Assets/_Game/Scenes/" + E2ERunner.ChapterOrder[0] + ".unity");
+            // Runs start where players start: the first build scene, MainMenu.
+            EditorSceneManager.OpenScene("Assets/_Game/Scenes/" + TheLastSignal.Game.SceneFlow.MainMenuScene + ".unity");
             SessionState.SetString(E2ERunner.EditorRequestKey, scenario);
             EditorApplication.isPlaying = true;
         }

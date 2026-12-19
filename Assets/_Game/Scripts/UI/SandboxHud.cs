@@ -1,6 +1,6 @@
 using System.Collections.Generic;
-using System.Text;
 using TheLastSignal.Combat;
+using TheLastSignal.Game;
 using TheLastSignal.Interaction;
 using TheLastSignal.Player;
 using UnityEngine;
@@ -10,9 +10,10 @@ using UnityEngine.UI;
 namespace TheLastSignal.UI
 {
     /// <summary>
-    /// Temporary functional test HUD for GameplaySandbox. Builds placeholder uGUI from code and reacts to
-    /// Health, Inventory and Weapon events. Only the interaction prompt and hold progress are polled, as
-    /// they depend on where the camera is looking. Not the final HUD (see TASK-U01 / HUDPresenter).
+    /// Gameplay HUD built from code: health with a segmented bar and damage vignette, weapon and ammo, health kits,
+    /// bottles and quest items, crosshair with hitmarker, interaction prompt with hold progress, and timed
+    /// notifications. Reacts to Health, Inventory and Weapon events; only the prompt and animations are polled.
+    /// Hidden on the pause and end screens. (Class name kept from the sandbox HUD so scene references stay valid.)
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class SandboxHud : MonoBehaviour
@@ -25,25 +26,32 @@ namespace TheLastSignal.UI
         [SerializeField, Min(0.5f)] private float notificationDuration = 2.5f;
         [SerializeField, Min(1)] private int maxNotifications = 5;
 
-        private readonly struct Notice
+        private const int Segments = 10;
+
+        private sealed class Notice
         {
-            public readonly string Text;
-            public readonly float ExpiresAt;
-            public Notice(string text, float expiresAt) { Text = text; ExpiresAt = expiresAt; }
+            public RectTransform Rect;
+            public CanvasGroup Group;
+            public float Born;
         }
 
         private readonly List<Notice> notices = new();
-        private readonly StringBuilder builder = new();
 
-        private Image healthFill;
-        private Text healthText;
-        private Text countsText;
-        private Text promptText;
-        private RectTransform holdBar;
+        private GameSession session;
+        private CanvasGroup rootGroup;
+        private Image[] healthSegments;
+        private Text healthValue;
+        private Image damageVignette;
+        private Text ammoValue, ammoReserve, weaponLabel;
+        private Text kitsValue, bottlesValue, questText;
+        private Text promptKey, promptText;
+        private RectTransform promptRoot;
         private Image holdFill;
-        private Text noticeText;
+        private RectTransform noticeRoot;
         private Image[] hitmarker;
         private float hitmarkerHideAt;
+        private float damageAt = -10f;
+        private float lowHealthPhase;
         private InputAction interact;
 
         private int lastHealth = -1;
@@ -52,6 +60,14 @@ namespace TheLastSignal.UI
         private int lastBottles = -1;
         private bool lastHasWeapon;
         private bool initialized;
+
+        public string AmmoDisplay => ammoValue ? ammoValue.text : "";
+        public string HealthDisplay => healthValue ? healthValue.text : "";
+        public string KitsDisplay => kitsValue ? kitsValue.text : "";
+        public string BottlesDisplay => bottlesValue ? bottlesValue.text : "";
+        public int HitmarkersShown { get; private set; }
+        public int NotificationsShown { get; private set; }
+        public bool Visible => rootGroup && rootGroup.alpha > 0.5f;
 
         private void Awake()
         {
@@ -74,6 +90,7 @@ namespace TheLastSignal.UI
                 return;
             }
 
+            session = FindFirstObjectByType<GameSession>();
             interact = InputSystem.actions?.FindAction("Player/Interact");
             BuildLayout();
             initialized = true;
@@ -83,29 +100,31 @@ namespace TheLastSignal.UI
         {
             if (!initialized)
                 return;
-
             playerHealth.OnChanged += HandleHealthChanged;
             inventory.OnChanged += HandleInventoryChanged;
             inventory.OnQuestItemAdded += HandleQuestItemAdded;
             if (weapon)
                 weapon.OnHit += HandleHit;
+            if (session)
+                session.StateChanged += HandleStateChanged;
         }
 
         private void OnDisable()
         {
             if (!initialized)
                 return;
-
             playerHealth.OnChanged -= HandleHealthChanged;
             inventory.OnChanged -= HandleInventoryChanged;
             inventory.OnQuestItemAdded -= HandleQuestItemAdded;
             if (weapon)
                 weapon.OnHit -= HandleHit;
+            if (session)
+                session.StateChanged -= HandleStateChanged;
         }
 
         private void Start()
         {
-            // Snapshot after every Awake so Health and Inventory have their starting values.
+            // Snapshot after every Awake (and the session's carry-over restore) so the starting values are shown.
             lastHealth = playerHealth.Current;
             lastAmmo = inventory.Ammo;
             lastKits = inventory.HealthKits;
@@ -119,30 +138,29 @@ namespace TheLastSignal.UI
         private void Update()
         {
             UpdatePrompt();
-
             if (hitmarkerHideAt > 0f && Time.time >= hitmarkerHideAt)
             {
                 hitmarkerHideAt = 0f;
                 SetHitmarkerVisible(false, false);
             }
-
-            if (notices.Count > 0 && Time.time >= notices[0].ExpiresAt)
-            {
-                notices.RemoveAll(n => Time.time >= n.ExpiresAt);
-                RefreshNotices();
-            }
+            UpdateVignette();
+            UpdateNotices();
         }
 
         // ---------- Event handlers ----------
+
+        // The pause menu and the end screens take over the screen; the HUD returns with play.
+        private void HandleStateChanged(GameState previous, GameState next) =>
+            rootGroup.alpha = next == GameState.Playing ? 1f : 0f;
 
         private void HandleHealthChanged(int current, int maximum)
         {
             int delta = current - lastHealth;
             lastHealth = current;
             if (delta > 0)
-                Notify($"+{delta} HP healed");
+                Notify($"+{delta} HEALTH", UiTheme.Safe);
             else if (delta < 0)
-                Notify(current == 0 ? "You died" : $"{delta} HP damage");
+                damageAt = Time.time;
             RefreshHealth();
         }
 
@@ -156,29 +174,32 @@ namespace TheLastSignal.UI
             lastBottles = inventory.Bottles;
 
             if (inventory.HasWeapon && !lastHasWeapon)
-                Notify("Weapon acquired [LMB]");
+                Notify("WEAPON ACQUIRED  ·  LMB to fire", UiTheme.Accent);
             lastHasWeapon = inventory.HasWeapon;
             if (ammoDelta > 0)
-                Notify($"+{ammoDelta} ammo");
+                Notify($"+{ammoDelta} AMMO", UiTheme.Text);
             if (kitDelta > 0)
-                Notify($"+{kitDelta} health kit");
+                Notify($"+{kitDelta} HEALTH KIT  ·  H to use", UiTheme.Text);
             else if (kitDelta < 0)
-                Notify("Health kit used");
+                Notify("HEALTH KIT USED", UiTheme.Safe);
             if (bottleDelta > 0)
-                Notify($"+{bottleDelta} bottle");
-            else if (bottleDelta < 0)
-                Notify("Bottle thrown");
+                Notify($"+{bottleDelta} BOTTLE  ·  G to throw", UiTheme.Text);
             RefreshCounts();
         }
 
-        private void HandleQuestItemAdded(string id) => Notify($"Quest item acquired: {id}");
+        private void HandleQuestItemAdded(string id)
+        {
+            Notify($"{id.ToUpperInvariant()} ACQUIRED", UiTheme.Accent);
+            RefreshCounts();
+        }
 
         private void HandleHit(bool lethal)
         {
+            HitmarkersShown++;
             SetHitmarkerVisible(true, lethal);
             hitmarkerHideAt = Time.time + hitmarkerDuration * (lethal ? 2f : 1f);
             if (lethal)
-                Notify("Target destroyed");
+                Notify("TARGET DOWN", UiTheme.Danger);
         }
 
         // ---------- Refresh ----------
@@ -186,56 +207,105 @@ namespace TheLastSignal.UI
         private void RefreshHealth()
         {
             float ratio = playerHealth.Maximum > 0 ? (float)playerHealth.Current / playerHealth.Maximum : 0f;
-            HudFactory.SetFill(healthFill, ratio);
-            healthFill.color = Color.Lerp(new Color(0.85f, 0.15f, 0.15f), new Color(0.2f, 0.8f, 0.3f), ratio);
-            healthText.text = $"HP {playerHealth.Current} / {playerHealth.Maximum}";
+            Color full = ratio > 0.3f ? UiTheme.Text : UiTheme.Danger;
+            for (int i = 0; i < Segments; i++)
+            {
+                float fill = Mathf.Clamp01(ratio * Segments - i);
+                healthSegments[i].color = fill > 0.5f ? full : fill > 0f ? new Color(full.r, full.g, full.b, 0.45f) :
+                    new Color(1f, 1f, 1f, 0.1f);
+            }
+            healthValue.text = playerHealth.Current.ToString();
+            healthValue.color = full;
         }
 
         private void RefreshCounts()
         {
-            string weaponText = inventory.HasWeapon ? string.Empty : "No weapon    ";
-            countsText.text = $"{weaponText}Ammo: {inventory.Ammo}    Health kits: {inventory.HealthKits} [H]    " +
-                              $"Bottles: {inventory.Bottles}/{inventory.BottleCapacity} [G]    " +
-                              $"Quest items: {inventory.QuestItemCount}";
+            weaponLabel.text = inventory.HasWeapon ? "SIDEARM" : "UNARMED";
+            ammoValue.text = inventory.HasWeapon ? inventory.Ammo.ToString() : "--";
+            ammoValue.color = inventory.HasWeapon && inventory.Ammo == 0 ? UiTheme.Danger : UiTheme.Text;
+            ammoReserve.text = inventory.HasWeapon ? $"/ {inventory.AmmoCapacity}" : "";
+            kitsValue.text = $"{inventory.HealthKits}<color=#8B8F94>/{inventory.KitCapacity}</color>";
+            bottlesValue.text = $"{inventory.Bottles}<color=#8B8F94>/{inventory.BottleCapacity}</color>";
+            questText.text = inventory.QuestItemCount > 0 ? "ITEMS  " + string.Join("  ·  ", Upper(inventory.QuestItems)) : "";
+        }
+
+        private static IEnumerable<string> Upper(IEnumerable<string> items)
+        {
+            foreach (string item in items)
+                yield return item.ToUpperInvariant();
         }
 
         private void UpdatePrompt()
         {
             IInteractable target = interactor ? interactor.GetTarget() : null;
-            bool show = target != null && !string.IsNullOrEmpty(target.Prompt);
-            promptText.enabled = show;
-            if (show)
-                promptText.text = $"Hold [E]  {target.Prompt}";
-
+            bool show = target != null && !string.IsNullOrEmpty(target.Prompt) && (!session || session.IsPlaying);
+            if (promptRoot.gameObject.activeSelf != show)
+                promptRoot.gameObject.SetActive(show);
+            if (!show)
+                return;
+            promptText.text = target.Prompt;
             float progress = 0f;
-            if (show && interact != null && interact.phase == InputActionPhase.Started)
+            if (interact != null && interact.phase == InputActionPhase.Started)
                 progress = interact.GetTimeoutCompletionPercentage();
-            bool holding = progress > 0f;
-            if (holdBar.gameObject.activeSelf != holding)
-                holdBar.gameObject.SetActive(holding);
-            if (holding)
-                HudFactory.SetFill(holdFill, progress);
+            HudFactory.SetFill(holdFill, progress);
+            promptKey.color = progress > 0f ? UiTheme.Ink : UiTheme.Accent;
+            promptKey.transform.parent.GetComponent<Image>().color = progress > 0f ? UiTheme.Accent : new Color(0f, 0f, 0f, 0.55f);
         }
 
-        private void Notify(string message)
+        private void UpdateVignette()
         {
-            notices.Add(new Notice(message, Time.time + notificationDuration));
+            float hurt = Mathf.Clamp01(1f - (Time.time - damageAt) / 0.6f);
+            float ratio = playerHealth.Maximum > 0 ? (float)playerHealth.Current / playerHealth.Maximum : 1f;
+            float low = 0f;
+            if (ratio <= 0.3f && playerHealth.Current > 0)
+            {
+                lowHealthPhase += Time.deltaTime * 3f;
+                low = 0.25f + 0.15f * Mathf.Sin(lowHealthPhase);
+            }
+            damageVignette.color = new Color(0.55f, 0.02f, 0.02f, Mathf.Max(hurt * 0.65f, low));
+        }
+
+        private void Notify(string message, Color color)
+        {
+            NotificationsShown++;
+            RectTransform row = UiTheme.Rect("Notice", noticeRoot);
+            row.gameObject.AddComponent<LayoutElement>().preferredHeight = 40f;
+            Image back = row.gameObject.AddComponent<Image>();
+            back.color = new Color(0f, 0f, 0f, 0.5f);
+            back.raycastTarget = false;
+            Image bar = UiTheme.Fill("Bar", row, color);
+            bar.rectTransform.anchorMin = new Vector2(1f, 0f);
+            bar.rectTransform.offsetMin = new Vector2(-4f, 0f);
+            Text text = UiTheme.Label("Text", row, message, 22, TextAnchor.MiddleRight, UiTheme.Text, FontStyle.Bold);
+            UiTheme.Stretch(text.rectTransform, 16f, 18f);
+            var notice = new Notice { Rect = row, Group = row.gameObject.AddComponent<CanvasGroup>(), Born = Time.time };
+            row.SetAsFirstSibling();
+            notices.Add(notice);
             while (notices.Count > maxNotifications)
-                notices.RemoveAt(0);
-            RefreshNotices();
+                Expire(0);
         }
 
-        private void RefreshNotices()
+        private void UpdateNotices()
         {
-            builder.Clear();
             for (int i = notices.Count - 1; i >= 0; i--)
-                builder.AppendLine(notices[i].Text);
-            noticeText.text = builder.ToString();
+            {
+                float age = Time.time - notices[i].Born;
+                notices[i].Group.alpha = Mathf.Clamp01(age / 0.15f) * Mathf.Clamp01((notificationDuration - age) / 0.4f);
+                if (age >= notificationDuration)
+                    Expire(i);
+            }
+        }
+
+        private void Expire(int index)
+        {
+            if (notices[index].Rect)
+                Destroy(notices[index].Rect.gameObject);
+            notices.RemoveAt(index);
         }
 
         private void SetHitmarkerVisible(bool visible, bool lethal)
         {
-            Color color = lethal ? new Color(1f, 0.2f, 0.2f) : Color.white;
+            Color color = lethal ? UiTheme.Danger : Color.white;
             foreach (Image line in hitmarker)
             {
                 line.enabled = visible;
@@ -247,56 +317,118 @@ namespace TheLastSignal.UI
 
         private void BuildLayout()
         {
-            var canvas = gameObject.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.sortingOrder = 100;
-            var scaler = gameObject.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
-
+            UiTheme.SetupCanvas(gameObject, 100);
+            Destroy(GetComponent<GraphicRaycaster>());
+            rootGroup = gameObject.AddComponent<CanvasGroup>();
+            rootGroup.blocksRaycasts = false;
             Transform root = transform;
             Vector2 centre = new(0.5f, 0.5f);
 
+            damageVignette = UiTheme.Fill("DamageVignette", root, Color.clear);
+            damageVignette.sprite = VignetteSprite();
+
             // Crosshair: four short lines with a gap so the centre point stays visible.
-            Color crossColor = new(1f, 1f, 1f, 0.9f);
-            HudFactory.CreateImage("Cross_Up", root, centre, centre, new Vector2(0f, 9f), new Vector2(2f, 8f), crossColor);
-            HudFactory.CreateImage("Cross_Down", root, centre, centre, new Vector2(0f, -9f), new Vector2(2f, 8f), crossColor);
-            HudFactory.CreateImage("Cross_Left", root, centre, centre, new Vector2(-9f, 0f), new Vector2(8f, 2f), crossColor);
-            HudFactory.CreateImage("Cross_Right", root, centre, centre, new Vector2(9f, 0f), new Vector2(8f, 2f), crossColor);
+            Color crossColor = new(1f, 1f, 1f, 0.85f);
+            HudFactory.CreateImage("Cross_Up", root, centre, centre, new Vector2(0f, 10f), new Vector2(2f, 8f), crossColor);
+            HudFactory.CreateImage("Cross_Down", root, centre, centre, new Vector2(0f, -10f), new Vector2(2f, 8f), crossColor);
+            HudFactory.CreateImage("Cross_Left", root, centre, centre, new Vector2(-10f, 0f), new Vector2(8f, 2f), crossColor);
+            HudFactory.CreateImage("Cross_Right", root, centre, centre, new Vector2(10f, 0f), new Vector2(8f, 2f), crossColor);
             HudFactory.CreateImage("Cross_Dot", root, centre, centre, Vector2.zero, new Vector2(2f, 2f), crossColor);
 
-            // Hitmarker: four diagonal lines around the crosshair.
             hitmarker = new Image[4];
             for (int i = 0; i < 4; i++)
             {
                 float angle = 45f + 90f * i;
                 Vector2 dir = new(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
-                hitmarker[i] = HudFactory.CreateImage($"Hit_{i}", root, centre, centre, dir * 16f,
-                    new Vector2(12f, 3f), Color.white);
+                hitmarker[i] = HudFactory.CreateImage($"Hit_{i}", root, centre, centre, dir * 17f,
+                    new Vector2(13f, 3f), Color.white);
                 hitmarker[i].rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
             }
 
-            // Bottom-left: health bar and counts.
-            Vector2 bottomLeft = Vector2.zero;
-            HudFactory.CreateBar("HealthBar", root, bottomLeft, bottomLeft, new Vector2(40f, 80f),
-                new Vector2(360f, 26f), new Color(0f, 0f, 0f, 0.6f), Color.green, out healthFill);
-            healthText = HudFactory.CreateText("HealthText", root, bottomLeft, bottomLeft, new Vector2(48f, 80f),
-                new Vector2(360f, 26f), 20, TextAnchor.MiddleLeft);
-            countsText = HudFactory.CreateText("CountsText", root, bottomLeft, bottomLeft, new Vector2(40f, 40f),
-                new Vector2(1100f, 30f), 22, TextAnchor.MiddleLeft);
+            // Health, bottom left.
+            RectTransform vitals = UiTheme.Rect("Vitals", root);
+            UiTheme.Place(vitals, Vector2.zero, Vector2.zero, new Vector2(56f, 52f), new Vector2(420f, 110f));
+            Text healthLabel = UiTheme.Label("Label", vitals, "HEALTH", 18, TextAnchor.UpperLeft, UiTheme.Muted, FontStyle.Bold);
+            UiTheme.Place(healthLabel.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), Vector2.zero, new Vector2(200f, 24f));
+            healthValue = UiTheme.Label("Value", vitals, "", 64, TextAnchor.LowerLeft, UiTheme.Text, FontStyle.Bold);
+            UiTheme.Place(healthValue.rectTransform, Vector2.zero, Vector2.zero, new Vector2(0f, 14f), new Vector2(150f, 74f));
+            healthValue.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1.5f, -1.5f);
+            healthSegments = new Image[Segments];
+            for (int i = 0; i < Segments; i++)
+                healthSegments[i] = HudFactory.CreateImage($"Segment_{i}", vitals, Vector2.zero, Vector2.zero,
+                    new Vector2(150f + i * 25f, 26f), new Vector2(21f, 12f), Color.white);
 
-            // Below crosshair: interaction prompt and hold progress.
-            promptText = HudFactory.CreateText("PromptText", root, centre, new Vector2(0.5f, 1f), new Vector2(0f, -60f),
-                new Vector2(600f, 30f), 24, TextAnchor.UpperCenter);
-            holdBar = HudFactory.CreateBar("HoldBar", root, centre, new Vector2(0.5f, 1f), new Vector2(0f, -95f),
-                new Vector2(220f, 10f), new Color(0f, 0f, 0f, 0.6f), new Color(1f, 0.85f, 0.2f), out holdFill);
-            holdBar.gameObject.SetActive(false);
+            // Weapon and inventory, bottom right.
+            RectTransform gear = UiTheme.Rect("Gear", root);
+            UiTheme.Place(gear, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-56f, 52f), new Vector2(520f, 170f));
+            weaponLabel = UiTheme.Label("Weapon", gear, "", 18, TextAnchor.UpperRight, UiTheme.Muted, FontStyle.Bold);
+            UiTheme.Place(weaponLabel.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0f, -60f), new Vector2(300f, 24f));
+            ammoValue = UiTheme.Label("Ammo", gear, "", 64, TextAnchor.LowerRight, UiTheme.Text, FontStyle.Bold);
+            UiTheme.Place(ammoValue.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-84f, 46f), new Vector2(200f, 74f));
+            ammoValue.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1.5f, -1.5f);
+            ammoReserve = UiTheme.Label("Reserve", gear, "", 24, TextAnchor.LowerLeft, UiTheme.Muted, FontStyle.Bold);
+            UiTheme.Place(ammoReserve.rectTransform, new Vector2(1f, 0f), new Vector2(0f, 0f), new Vector2(-80f, 56f), new Vector2(80f, 30f));
+            kitsValue = Counter(gear, "Kits", "KITS  [H]", new Vector2(-190f, 0f));
+            bottlesValue = Counter(gear, "Bottles", "BOTTLES  [G]", new Vector2(0f, 0f));
+            questText = UiTheme.Label("Quest", gear, "", 20, TextAnchor.UpperRight, UiTheme.Accent, FontStyle.Bold);
+            UiTheme.Place(questText.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(0f, -26f), new Vector2(500f, 26f));
 
-            // Top-right: notifications, newest first.
-            Vector2 topRight = Vector2.one;
-            noticeText = HudFactory.CreateText("Notifications", root, topRight, topRight, new Vector2(-40f, -40f),
-                new Vector2(500f, 200f), 22, TextAnchor.UpperRight);
+            // Interaction prompt below the crosshair.
+            promptRoot = UiTheme.Rect("Prompt", root);
+            UiTheme.Place(promptRoot, centre, new Vector2(0.5f, 1f), new Vector2(0f, -70f), new Vector2(640f, 70f));
+            Image keyBack = UiTheme.Rect("Key", promptRoot).gameObject.AddComponent<Image>();
+            keyBack.raycastTarget = false;
+            UiTheme.Place(keyBack.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, 0f), new Vector2(40f, 40f));
+            promptKey = UiTheme.Label("Glyph", keyBack.transform, "E", 24, TextAnchor.MiddleCenter, UiTheme.Accent, FontStyle.Bold);
+            UiTheme.Stretch(promptKey.rectTransform);
+            promptText = UiTheme.Label("Text", promptRoot, "", 24, TextAnchor.UpperCenter, UiTheme.Text, FontStyle.Bold);
+            UiTheme.Place(promptText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -46f), new Vector2(640f, 30f));
+            promptText.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(1f, -1f);
+            HudFactory.CreateBar("Hold", keyBack.transform, new Vector2(0.5f, 0f), new Vector2(0.5f, 1f), new Vector2(0f, -2f),
+                new Vector2(40f, 3f), new Color(1f, 1f, 1f, 0.15f), UiTheme.Accent, out holdFill);
+            promptRoot.gameObject.SetActive(false);
+
+            // Notifications, right side, newest on top.
+            noticeRoot = UiTheme.Column("Notifications", root, 6f);
+            UiTheme.Place(noticeRoot, new Vector2(1f, 0.5f), new Vector2(1f, 1f), new Vector2(-56f, 140f), new Vector2(460f, 300f));
+            noticeRoot.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.UpperRight;
+        }
+
+        private static Text Counter(Transform parent, string name, string label, Vector2 offset)
+        {
+            RectTransform box = UiTheme.Rect(name, parent);
+            UiTheme.Place(box, new Vector2(1f, 0f), new Vector2(1f, 0f), offset, new Vector2(170f, 40f));
+            Image back = box.gameObject.AddComponent<Image>();
+            back.color = new Color(0f, 0f, 0f, 0.4f);
+            back.raycastTarget = false;
+            Text caption = UiTheme.Label("Label", box, label, 16, TextAnchor.MiddleLeft, UiTheme.Muted, FontStyle.Bold);
+            UiTheme.Stretch(caption.rectTransform, 12f, 60f);
+            Text value = UiTheme.Label("Value", box, "", 24, TextAnchor.MiddleRight, UiTheme.Text, FontStyle.Bold);
+            UiTheme.Stretch(value.rectTransform, 0f, 12f);
+            return value;
+        }
+
+        private static Sprite vignette;
+
+        // Radial alpha ramp generated once: transparent centre, opaque edges.
+        private static Sprite VignetteSprite()
+        {
+            if (vignette)
+                return vignette;
+            const int size = 128;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x + 0.5f) / size * 2f - 1f, dy = (y + 0.5f) / size * 2f - 1f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy) / 1.414f;
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, d));
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255));
+            }
+            texture.SetPixels32(pixels);
+            texture.Apply();
+            return vignette = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
         }
     }
 }
