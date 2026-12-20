@@ -473,3 +473,32 @@ Future models should use photorealistic, aged and worn PBR surfaces. Keep this a
 AI-REPORTED by Codex. The 12 new GUIDs are unique under Assets. Unity resolved the prefab and scene dependencies within the pilot folders, built-in resources and existing URP package. The six FBX and PNG hashes match BLENDER-02 and use Git LFS filters. Scope is limited to both RelayCrate folders, their metadata and these two records.
 
 Standalone performance **NOT RUN**. Second PC tests **NOT RUN**. Play Mode, E2E and production integration **NOT RUN**. Check visible transitions on the second PC before placement. If rollback is approved, revert only the BLENDER-03.2 commit and keep BLENDER-02 sources intact.
+
+### BLENDER-04-PILOT — Architectural asset integration
+
+2026-12-20 · AI-REPORTED · `dev/osman-blender-03` from `cb54419`, uncommitted. Osman set the scope (WORLD-01.2 step 1). Claude Code imported GEN-M02 through local Unity MCP into an isolated pilot. No production scene, gameplay system, RelayCrate asset, Hayrunisa file or package changed. Osman's visual review and independent review are pending.
+
+- Source: all 114 BLENDER-04 QA hashes matched. The 23 copied FBX and PNG files are byte-identical. The closed `*_LOD0/1/2` family was used because the A1 meshes are not in the project. Collider FBX were left out; colliders come only from `Boxes.json`.
+- Assets: 15 FBX, 8 textures (BC7, 12 mips, Repeat; BaseColor sRGB, Normal green unchanged, URP.png linear with alpha), four URP/Lit `TLS04_*` materials (URP.png as Metallic and Occlusion, smoothness from Metallic alpha), and prefabs `TLS04_Apartment`, `_Retail`, `_Corner`, `_Rear_Solid` and `_Rear_Window`. Each prefab has a left-bottom-front pivot, a LODGroup at 0.40 / 0.15 / 0.01, layer World and static flags. The BoxCollider counts are 97 / 71 / 137 / 1 / 4.
+- Scene: `Assets/_Game/Tests/Architecture/ArchitecturePilot.unity`, outside Build Settings. It has Day and Night lighting groups and an inactive volume that references `VP_ForgottenCity` read-only.
+
+| Check | Result |
+|---|---|
+| Triangles per LOD equal to QA.json (Apartment 9032/4106/1732, Retail 5806/2856/1202, Corner 13444/5852/2540) | PASS |
+| Bounds vs Manifest, all LODs, error 0.00 mm. Pivot and World layer | PASS |
+| BoxColliders vs LOD0 mesh, 11,724 raycasts (0.25 m grid, front and top), hit/miss and first hit within 0.05 m | PASS 100% |
+| LOD transitions at FOV 50, bias 2: Apartment 64 / 172 m, Corner 68 / 182 m, Retail 80 / 215 m. At 45 m the automatic view matches LOD0 (RGB diff 0.000). Forced LOD2 at 12 m: 0.528 | PASS |
+| Day and night, near and far renders | PASS (visual, AI-assessed) |
+
+Performance, Edit Mode `Camera.Render` at 1920×1080: the pilot scene took 1.94 ms close up and 1.80 ms at 220 m. A temporary 100-building grid, which was not saved, took 2.16 ms at street level (17/68/15 LOD mix, 463k building triangles) and 1.53 ms from the air (97 at LOD2). Game view stats (880×377) showed 69 / 48 draw calls for the scene and about 425 for the grid. Static batching does not apply in Edit Mode. Details are in `Logs/BLENDER-04-PILOT/` (`validation.txt`, `performance.csv`, `compare.html`, 19 PNGs), which stays outside Git.
+
+Console: 0 errors. There are 20 importer warnings "inconsistent LOD naming" because each FBX holds a single LOD. They are harmless. Unity rewrote the line endings of `ProjectSettings/URPProjectSettings.asset` (no content diff). It was left unstaged and has not been restored, pending approval. Play Mode, standalone performance, light bake, NavMesh, A1 Mount fit, second PC and E2E are **NOT RUN**. Rollback: remove only `Assets/_Game/Art/Architecture/`, `Assets/_Game/Tests/Architecture/`, their `.meta` files and these two records.
+
+#### BLENDER-04-PILOT.1 / .2 — Cleanup and approved checkpoint
+
+2026-12-20 · STUDENT-CONFIRMED by Osman. Osman reviewed all comparison images. Human visual review is **PASS**. Apartment, Retail, Corner and the Rear_Solid and Rear_Window modules are approved as architectural shells.
+
+- With Osman's approval, Claude Code checked `ProjectSettings/URPProjectSettings.asset` again. The normalized diff was empty, so only the line endings had changed. Only that file was restored with `git restore --worktree`.
+- The 20 "inconsistent LOD naming" import warnings are accepted as a known limitation. Each FBX contains a single node with a `_LOD1` or `_LOD2` suffix, and Unity's name-based LOD detection expects all LODs in one file. Unity added no automatic LODGroup, and all five prefabs keep three valid LODs. A fix would require renaming source nodes, which changes the source hashes and Unity fileIDs, so it was not applied.
+- Future Blender exports will name nodes with `_L0`, `_L1` and `_L2` instead of `_LOD0`, `_LOD1` and `_LOD2`.
+- Standalone performance, NavMesh and second PC tests are **NOT RUN**. Play Mode, light bake, A1 Mount fit and production placement (FC-SHELLS) are also **NOT RUN**.
