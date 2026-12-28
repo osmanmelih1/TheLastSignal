@@ -1,0 +1,129 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_AW_LAG
+  m_Shader: {fileID: 4800000, guid: 77092346142e1514287c5489194a5899, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _RANDOMOFFSET_ON
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AgeMap:
+        m_Texture: {fileID: 2800000, guid: f45eca2045259ef4eb2b80c5ccb118b0, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseH:
+        m_Texture: {fileID: 2800000, guid: a1829f2f890f5c944a135a2126d214f2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseN:
+        m_Texture: {fileID: 2800000, guid: 0a2d345fad1bf1a459c9d2a66002987d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MossH:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MossN:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 7deed76af3e976042907b6cfbba9d8d7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PlanMap:
+        m_Texture: {fileID: 2800000, guid: c5bfc611f0cd19d47a34eec165f21fea, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _UnderH:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _UnderN:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Age: 0.02
+    - _AgeDamage: 0
+    - _AgeTile: 1.6
+    - _AmbientScale: 0.3
+    - _BaseNormal: 1
+    - _BaseSmooth: 1
+    - _BaseTile: 1
+    - _Bounce: 0.12
+    - _ChipArea: 0.74
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _Dirt: 0.55
+    - _DirtHeight: 0.3
+    - _Dust: 0.35
+    - _Edge: 0
+    - _GroundY: 0
+    - _Hand: 0.9
+    - _Haze: 0.25
+    - _Macro: 0.55
+    - _Metallic: 0
+    - _Moss: 0
+    - _MossSharp: 4
+    - _MossTile: 1.6
+    - _MossTop: 0.9
+    - _MossVar: 0.6
+    - _Oil: 0
+    - _Old: 0
+    - _Peel: 0.2
+    - _PeelScale: 3
+    - _PeelSharp: 14
+    - _RandomOffset: 1
+    - _Run: 0.95
+    - _Rust: 0
+    - _Scuff: 0.2
+    - _Stain: 0.95
+    - _Streak: 0.3
+    - _Sway: 0
+    - _TintMask: 0
+    - _TintVar: 1
+    - _TriPlanar: 0
+    - _UnderMetal: 0
+    - _UnderTile: 2
+    - _UseMoss: 0
+    - _UseUnder: 0
+    - _WallUV: 0
+    - _Wet: 0
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseTint: {r: 0.571723, g: 0.54686546, b: 0.47850728, a: 1}
+    - _DirtColor: {r: 0.135, g: 0.118, b: 0.095, a: 1}
+    - _DustColor: {r: 0.3, g: 0.28, b: 0.245, a: 1}
+    - _EdgeTint: {r: 0.3, g: 0.235, b: 0.175, a: 1}
+    - _MossTint: {r: 1, g: 1, b: 1, a: 1}
+    - _OldTint: {r: 1, g: 1, b: 1, a: 1}
+    - _PeelAxis: {r: 1, g: 1, b: 0, a: 0}
+    - _RustColor: {r: 0.27, g: 0.125, b: 0.058, a: 1}
+    - _StainColor: {r: 0.6, g: 0.5, b: 0.36, a: 1}
+    - _TintB: {r: 0.50427413, g: 0.48234916, b: 0.4220555, a: 1}
+    - _UnderTint: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
