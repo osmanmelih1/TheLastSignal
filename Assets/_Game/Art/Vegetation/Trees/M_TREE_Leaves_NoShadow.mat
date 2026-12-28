@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_TREE_Leaves_NoShadow
+  m_Shader: {fileID: 4800000, guid: ff91b6af5fa13054abfe134308170c82, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _NORMALMAP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses:
+  - SHADOWCASTER
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 9548ecd5f871d784f9be952d5c51333a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 5a7c9f6d0f4e04741a9f97e2b9dc7586, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaSoft: 0.85
+    - _BumpScale: 0.75
+    - _CamFade: 1.2
+    - _Cull: 0
+    - _Cutoff: 0.4
+    - _DryAmount: 0.05
+    - _EdgeFade: 1
+    - _Flutter: 0.014
+    - _Grain: 0.22
+    - _NormalUp: 0.1
+    - _ObjVar: 1
+    - _PatchSize: 16
+    - _RootDark: 1
+    - _ShrinkEnd: 0
+    - _ShrinkStart: 0
+    - _Smoothness: 0.14
+    - _Sway: 1
+    - _Translucency: 0.85
+    - _UseNormal: 1
+    - _WindScale: 0.22
+    - _WindSpeed: 0.9
+    - _WindStrength: 0.16
+    m_Colors:
+    - _BaseColor: {r: 1.02, g: 1.08, b: 0.92, a: 1}
+    - _DryColor: {r: 1.2, g: 1.02, b: 0.74, a: 1}
+    - _TintB: {r: 1.18, g: 1.14, b: 0.88, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

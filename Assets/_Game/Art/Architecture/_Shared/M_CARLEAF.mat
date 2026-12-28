@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_CARLEAF
+  m_Shader: {fileID: 4800000, guid: ff91b6af5fa13054abfe134308170c82, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _NORMALMAP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: a6ea6a4a7fa7e4841a7fdf434c21423e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 81cefe592a1444e45be6ffdb711e96d9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BumpScale: 1
+    - _CamFade: 0.9
+    - _Cull: 0
+    - _Cutoff: 0.42
+    - _DryAmount: 0.06
+    - _EdgeFade: 0
+    - _Flutter: 0.008
+    - _NormalUp: 0.15
+    - _PatchSize: 4
+    - _RootDark: 1
+    - _ShrinkEnd: 0
+    - _ShrinkStart: 0
+    - _Smoothness: 0.42
+    - _Translucency: 0.8
+    - _UseNormal: 1
+    - _WindScale: 0.6
+    - _WindSpeed: 1
+    - _WindStrength: 0.035
+    m_Colors:
+    - _BaseColor: {r: 0.66, g: 0.8, b: 0.62, a: 1}
+    - _DryColor: {r: 0.62, g: 0.33, b: 0.17, a: 1}
+    - _TintB: {r: 0.86, g: 0.94, b: 0.66, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

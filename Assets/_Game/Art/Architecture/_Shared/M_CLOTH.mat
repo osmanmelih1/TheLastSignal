@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_CLOTH
+  m_Shader: {fileID: 4800000, guid: b74927d585e4cf74d87080b2352cecd4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _MOSSLAYER
+  m_InvalidKeywords:
+  - _RANDOMOFFSET_ON
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseH:
+        m_Texture: {fileID: 2800000, guid: a1829f2f890f5c944a135a2126d214f2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseN:
+        m_Texture: {fileID: 2800000, guid: 0a2d345fad1bf1a459c9d2a66002987d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MossH:
+        m_Texture: {fileID: 2800000, guid: 9f64a8c250f95974a9c64a66c80d9aec, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MossN:
+        m_Texture: {fileID: 2800000, guid: e1097a466b1f1fc44932ba77cabd11ee, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 7deed76af3e976042907b6cfbba9d8d7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _UnderH:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _UnderN:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AmbientScale: 1
+    - _BaseNormal: 0.5
+    - _BaseSmooth: 1
+    - _BaseTile: 1.6
+    - _ChipArea: 0.5
+    - _Cull: 0
+    - _Cutoff: 0.5
+    - _Dirt: 0.7
+    - _DirtHeight: 0.25
+    - _Dust: 0.2
+    - _GroundY: 0
+    - _Macro: 0.5
+    - _Metallic: 0
+    - _Moss: 0.06
+    - _MossSharp: 4
+    - _MossTile: 1.6
+    - _MossTop: 0.9
+    - _MossVar: 0.7
+    - _Peel: 0.35
+    - _PeelScale: 5
+    - _PeelSharp: 16
+    - _RandomOffset: 1
+    - _Rust: 0
+    - _Streak: 0.8
+    - _TintMask: 0
+    - _TintVar: 1
+    - _TriPlanar: 0
+    - _UnderMetal: 0
+    - _UnderTile: 2
+    - _UseMoss: 1
+    - _UseUnder: 0
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseTint: {r: 1.2, g: 1.16, b: 1.06, a: 1}
+    - _DirtColor: {r: 0.19999996, g: 0.16999996, b: 0.12999997, a: 1}
+    - _DustColor: {r: 0.41999996, g: 0.37999994, b: 0.30999997, a: 1}
+    - _MossTint: {r: 0.4, g: 0.44, b: 0.3, a: 1}
+    - _PeelAxis: {r: 1, g: 1, b: 0, a: 0}
+    - _RustColor: {r: 0.31999996, g: 0.13999996, b: 0.059999965, a: 1}
+    - _TintB: {r: 1.02, g: 0.98, b: 0.9, a: 1}
+    - _UnderTint: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

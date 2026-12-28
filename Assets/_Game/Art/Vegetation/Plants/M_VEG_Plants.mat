@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_VEG_Plants
+  m_Shader: {fileID: 4800000, guid: ff91b6af5fa13054abfe134308170c82, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _NORMALMAP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 17dce08752bcbb248a7dfab4a58e0efb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 5ee8e378541ee154d964500903b5c002, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AlphaSoft: 0
+    - _BumpScale: 1
+    - _CamFade: 1.1
+    - _Cull: 0
+    - _Cutoff: 0.42
+    - _DryAmount: 0.06
+    - _EdgeFade: 0.5
+    - _Flutter: 0.006
+    - _Grain: 0
+    - _NormalUp: 0.25
+    - _ObjVar: 0
+    - _PatchSize: 5
+    - _RootDark: 0.95
+    - _ShrinkEnd: 0
+    - _ShrinkStart: 0
+    - _Smoothness: 0.4
+    - _Sway: 0
+    - _Translucency: 0.7
+    - _UseNormal: 1
+    - _WindScale: 0.5
+    - _WindSpeed: 1
+    - _WindStrength: 0.05
+    m_Colors:
+    - _BaseColor: {r: 0.72, g: 0.84, b: 0.7, a: 1}
+    - _DryColor: {r: 1.15, g: 0.95, b: 0.7, a: 1}
+    - _TintB: {r: 0.88, g: 0.92, b: 0.7, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

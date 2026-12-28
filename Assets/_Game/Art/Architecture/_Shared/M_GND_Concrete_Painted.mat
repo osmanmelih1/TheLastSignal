@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_GND_Concrete_Painted
+  m_Shader: {fileID: 4800000, guid: 6af4349aad2813443819e05b6464b243, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _CTRL_VERTEX
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseH:
+        m_Texture: {fileID: 2800000, guid: b5a125e0809e97b46b4d7e30caaca469, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BaseN:
+        m_Texture: {fileID: 2800000, guid: 020ef0b7ce376ac4a969e98cef1aa1f3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Ctrl:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LeafH:
+        m_Texture: {fileID: 2800000, guid: a93fe5da29e5f264c80de8649c738ea4, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LeafN:
+        m_Texture: {fileID: 2800000, guid: e9609d71d6a71a84e997b8c405674deb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MossH:
+        m_Texture: {fileID: 2800000, guid: 9f64a8c250f95974a9c64a66c80d9aec, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MossN:
+        m_Texture: {fileID: 2800000, guid: e1097a466b1f1fc44932ba77cabd11ee, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Noise:
+        m_Texture: {fileID: 2800000, guid: 7deed76af3e976042907b6cfbba9d8d7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SoilH:
+        m_Texture: {fileID: 2800000, guid: 4887bd0fc4a5057468e8b342a383af9e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SoilN:
+        m_Texture: {fileID: 2800000, guid: 13cd44d961d2d824eaf0779c789709e3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _BaseNormal: 1
+    - _BaseSmooth: 0.8
+    - _BaseTile: 5
+    - _BlendSharp: 4.5
+    - _CrackFill: 0.55
+    - _CtrlVertex: 1
+    - _Cutoff: 0.5
+    - _LayerNormal: 1
+    - _LayerSmooth: 0.45
+    - _LeafBias: 0
+    - _LeafTile: 1.7
+    - _Macro: 0.65
+    - _MossBias: 0
+    - _MossTile: 2.4
+    - _PuddleLevel: 0.6
+    - _SoilBias: 0
+    - _SoilTile: 2.6
+    - _Wet: 1
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BaseTint: {r: 1.02, g: 1.02, b: 1.02, a: 1}
+    - _CtrlRect: {r: 0, g: 0, b: 0.01, a: 0.01}
+    - _LeafTint: {r: 0.95, g: 0.95, b: 0.9, a: 1}
+    - _MossTint: {r: 0.42, g: 0.45, b: 0.2, a: 1}
+    - _SoilTint: {r: 1.12, g: 1.1, b: 1.08, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
