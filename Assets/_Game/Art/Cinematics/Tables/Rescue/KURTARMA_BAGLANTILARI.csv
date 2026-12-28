@@ -1,0 +1,17 @@
+sira;karakter;klip;klip_sn;tekrar;bas_yerel_x;bas_yerel_y;bas_yerel_z;son_yerel_x;son_yerel_y;son_yerel_z;bas_dunya_x;bas_dunya_y;bas_dunya_z;son_dunya_x;son_dunya_y;son_dunya_z;gecis_sn;bas_yerel_yon;son_yerel_yon;bas_dunya_yon;son_dunya_yon;not
+1;Morgan;Companion_Ladder_Approach;1.60;1;3.050;-7.200;0.000;1.850;-7.200;0.000;0.000;12.000;17.650;0.000;12.000;16.450;0.10;270;270;180;180;isteğe bağlı, yol yaklaşık 1,2 m, 1,2 m/s yürüyüşten durmaya
+2;Morgan;Companion_Ladder_Grab;1.00;1;1.850;-7.200;0.000;1.850;-7.200;0.000;0.000;12.000;16.450;0.000;12.000;16.450;0.10;270;270;180;180;eller basamağa
+3;Morgan;Companion_Ladder_Mount;1.30;1;1.850;-7.200;0.000;1.850;-7.150;0.000;0.000;12.000;16.450;0.000;12.050;16.450;0.10;270;270;180;180;
+4;Morgan;LadderClimb;0.80;18;1.850;-7.150;0.000;1.850;-1.750;0.000;0.000;12.050;16.450;0.000;17.450;16.450;0.10;270;270;180;180;oyundaki klip, döngü başına +0,30 m, düzeltilmiş hali Morgan ekinde
+5;Morgan;Companion_Ladder_TopOut;3.80;1;1.850;-1.750;0.000;1.130;0.000;0.000;0.000;17.450;16.450;0.000;19.200;15.730;0.10;270;270;180;180;yol KURTARMA_KOK_YOLU.csv
+6;Morgan;Companion_Cabin_Enter;1.80;1;1.130;0.000;0.000;0.620;0.000;0.050;0.000;19.200;15.730;-0.050;19.200;15.220;0.15;270;270;180;180;yol tabloda, z 0,05 kayar, Sill noktasında biter
+7;Morgan;Companion_Cabin_Move;2.20;1;0.620;0.000;0.050;-0.275;0.000;-0.620;-0.050;19.200;15.220;0.620;19.200;14.325;0.10;270;90;180;0;yolu ve dönüşü KURTARMA_KOK_YOLU.csv: 0,25–0,7 s tutamağı bırakır, soluna döner, yürür, koltukta kapıya bakar
+8;Morgan;Companion_Cabin_SitDown;1.50;1;-0.275;0.000;-0.620;-0.275;0.000;-0.620;0.620;19.200;14.325;0.620;19.200;14.325;0.10;90;90;0;0;yüzü yerel 90°, Tony'ye ve açık kapıya dönük
+9;Morgan;Companion_Cabin_Seated;7.10;döngü;-0.275;0.000;-0.620;-0.275;0.000;-0.620;0.620;19.200;14.325;0.620;19.200;14.325;0.10;90;90;0;0;yüzü yerel 90°, Tony'ye ve açık kapıya dönük
+10;Tony;Player_Ladder_Mount;1.50;1;1.970;-7.200;0.050;1.770;-6.881;0.050;-0.050;12.000;16.570;-0.050;12.319;16.370;0.10;270;270;180;180;oyundaki klip, mevcut yol
+11;Tony;Player_Ladder_Climb;1.20;8;1.770;-6.881;0.050;1.770;-2.080;0.050;-0.050;12.319;16.370;-0.050;17.120;16.370;0.10;270;270;180;180;oyundaki klip, döngü başına +0,60 m, düzeltilmiş hali Tony ekinde
+12;Tony;Player_Ladder_TopOut;4.60;1;1.770;-2.080;0.050;1.130;0.000;0.050;-0.050;17.120;16.370;-0.050;19.200;15.730;0.10;270;270;180;180;yol tabloda
+13;Tony;Player_Cabin_Enter;1.80;1;1.130;0.000;0.050;0.620;0.000;0.050;-0.050;19.200;15.730;-0.050;19.200;15.220;0.15;270;270;180;180;yol tabloda, Sill noktasında biter
+14;Tony;Player_Cabin_Move;2.20;1;0.620;0.000;0.050;0.225;0.000;-1.270;-0.050;19.200;15.220;1.270;19.200;14.825;0.10;270;270;180;180;yolu ve dönüşü KURTARMA_KOK_YOLU.csv: yürürken soluna en çok 65° döner, sonunda yine 270°; finale kesmeyle geçersen gerekmez
+15;Tony;Player_Cabin_SitDown;1.50;1;0.225;0.000;-1.270;0.225;0.000;-1.270;1.270;19.200;14.825;1.270;19.200;14.825;0.10;270;270;180;180;yüzü yerel 270°, Morgan'a dönük; finale kesmeyle geçersen gerekmez
+16;Tony;Player_Cabin_Seated;7.10;döngü;0.225;0.000;-1.270;0.225;0.000;-1.270;1.270;19.200;14.825;1.270;19.200;14.825;0.10;270;270;180;180;yüzü yerel 270°, Morgan'a dönük
