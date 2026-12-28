@@ -44,7 +44,7 @@ You play as Tony from an over-the-shoulder camera. Sprinting buys distance at th
 
 ## Open the source project
 
-Use the fully extracted **TheLastSignal-Source.zip**, or clone the private [project repository](https://github.com/osmanmelih1/TheLastSignal) once the delivery branch has been published and access granted.
+Use the fully extracted **TheLastSignal-Source.zip** or clone the [`delivery/final` branch](https://github.com/osmanmelih1/TheLastSignal/tree/delivery/final) of the private `osmanmelih1/TheLastSignal` repository. Cloning requires repository access.
 
 ```powershell
 git lfs install
@@ -55,7 +55,7 @@ git lfs fsck
 git rev-parse HEAD
 ```
 
-Compare the revision with the submission record. The separate source ZIP contains the actual assets and needs no Git checkout. For either route, add the folder containing `Assets`, `Packages` and `ProjectSettings` to Unity Hub. Use **Unity 6.3 LTS (6000.3.30f1)** with Windows build support. Keep the supplied manifest and lock file. The first import requires access to the package registry and the pinned Git dependency unless cached. Open `Assets/_Game/Scenes/MainMenu.unity` and start Play Mode.
+The `v1.0.0` release points to `89ad8fbd0faad002e6436647b2e829485f969426`. The branch includes later documentation updates. The separate source ZIP contains the actual assets and needs no Git checkout. For either route, add the folder containing `Assets`, `Packages` and `ProjectSettings` to Unity Hub. Use **Unity 6.3 LTS (6000.3.30f1)** with Windows build support. Keep the supplied manifest and lock file. The first import requires access to the package registry and the pinned Git dependency unless cached. Open `Assets/_Game/Scenes/MainMenu.unity` and start Play Mode.
 
 ## Architecture and evaluation
 
@@ -71,9 +71,13 @@ The project uses C#, URP 17.3.0, Input System 1.20.1, Cinemachine 3.1.8, AI Navi
 | Animation and audio | Compare foot contacts with spatial footsteps and enemy reactions. |
 | Code structure and build | Inspect the configuration assets and the [recorded regression results](Docs/Testing.md). |
 
+## Development history
+
+The [development history](Docs/DEVELOPMENT_HISTORY.md) traces the sandbox, four chapters, playtest revisions and published `v1.0.0` release. It explains how the original development branches relate to the 11 commits that assembled the academic submission.
+
 ## Release and testing
 
-**The Last Signal — Final Release** · Proposed tag `v1.0.0` · Windows candidate `FINAL-PRODUCTION-04-RC`. See [release notes](Docs/ReleaseNotes.md) for the archive checksum and scope.
+[**The Last Signal — Final Release (v1.0.0)**](https://github.com/osmanmelih1/TheLastSignal/releases/tag/v1.0.0) was published on 28 December 2026. Download **TheLastSignal-Windows-x64.zip** from the release page. The archive contains the tested `FINAL-PRODUCTION-04-RC` build. See the [release notes](Docs/ReleaseNotes.md) for the checksum and scope.
 
 The first automated runs passed **82 of 89** development scenarios and **33 of 34** release scenarios. The full journey passed all 377 checks. The release combat check missed one reload animation threshold. Both students reported playing the final version on their own computers. Individual sign-off for the 17 manual checks remains unrecorded.
 
