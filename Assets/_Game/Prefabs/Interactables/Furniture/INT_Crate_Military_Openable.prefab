@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &6607042562321107793
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 5147340617657029769, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_Name
+      value: INT_Crate_Military_Openable
+      objectReference: {fileID: 0}
+    - target: {fileID: 6193125226365701020, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6193125226365701020, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6193125226365701020, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6193125226365701020, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6193125226365701020, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6193125226365701020, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6193125226365701020, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6193125226365701020, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6193125226365701020, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6193125226365701020, guid: 42788d107048b834b92c50a192376988, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6586021128793107855, guid: 42788d107048b834b92c50a192376988, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7437555132165882450}
+  m_SourcePrefab: {fileID: 100100000, guid: 42788d107048b834b92c50a192376988, type: 3}
+--- !u!1 &60465884923651806 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6586021128793107855, guid: 42788d107048b834b92c50a192376988, type: 3}
+  m_PrefabInstance: {fileID: 6607042562321107793}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7437555132165882450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 60465884923651806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68d291912373d4c4e918283c1b4c04fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Interaction.OpenableContainer
+  openPrompt: Open
+  closePrompt: Close
+  parts:
+  - part: {fileID: 111460210548463696}
+    motion: 0
+    localAxis: {x: 1, y: 0, z: 0}
+    openAngle: -100
+    slideDistance: 0
+  openDuration: 0.4
+  closeDuration: 0.4
+  loot: []
+  lootSockets: []
+  interactPoint: {fileID: 0}
+  maxInteractDistance: 0
+  noiseRadius: 3
+--- !u!4 &111460210548463696 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6501810608950579969, guid: 42788d107048b834b92c50a192376988, type: 3}
+  m_PrefabInstance: {fileID: 6607042562321107793}
+  m_PrefabAsset: {fileID: 0}

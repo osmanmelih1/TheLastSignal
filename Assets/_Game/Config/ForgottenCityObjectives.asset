@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 102b4675505976c48bd600a0f8d7c32e, type: 3}
+  m_Name: ForgottenCityObjectives
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Config.ObjectiveSequence
+  steps:
+  - Id: fc_tut_move
+    Kind: 1
+    Description: Follow the old road down towards the city.
+    Duration: 0
+  - Id: axe
+    Kind: 0
+    Description: Take the axe from the tree stump by the road. Look for the lantern.
+    Duration: 0
+  - Id: fc_tut_run
+    Kind: 1
+    Description: Something is on the road ahead. Deal with it, then reach the roadblock.
+    Duration: 0
+  - Id: fc_tut_jump
+    Kind: 1
+    Description: 'Get past the roadblock: jump the barrier or go around.'
+    Duration: 0
+  - Id: fc_tut_crouch
+    Kind: 1
+    Description: 'Get into the freight depot: crouch under the shutter, or use the
+      yard side gate.'
+    Duration: 0
+  - Id: fc_tut_look
+    Kind: 1
+    Description: Follow the yellow trail to SECURITY.
+    Duration: 0
+  - Id: fc_supplies
+    Kind: 1
+    Description: The guard's pistol is gone. Read the notice, then leave by the north
+      shutter.
+    Duration: 0
+  - Id: weapon
+    Kind: 0
+    Description: Find the guard's pistol in the stock room behind the MARKET.
+    Duration: 0
+  - Id: fc_plaza
+    Kind: 1
+    Description: Reach the hospital square. The boulevard is fast but exposed; side
+      streets give cover.
+    Duration: 0
+  - Id: fc_enter_hospital
+    Kind: 1
+    Description: Enter the hospital
+    Duration: 0

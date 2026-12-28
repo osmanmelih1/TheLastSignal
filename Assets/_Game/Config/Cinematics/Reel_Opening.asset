@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d749d0e6f15413498c3bc06ed19f882, type: 3}
+  m_Name: Reel_Opening
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Cinematics.CinematicReel
+  seconds: 25
+  cameraTable: {fileID: 4900000, guid: 0d3a7d7a81f783b4cb430a047e95ce25, type: 3}
+  movement: {fileID: 4900000, guid: b088c7c0f68504248b93a9efbfbb2912, type: 3}
+  lights: {fileID: 4900000, guid: 88b935f8305bc664bb4283d15ff3b9ce, type: 3}
+  focus: {fileID: 4900000, guid: ee37003d65610654eb3d99854116756c, type: 3}
+  black: {fileID: 4900000, guid: bce76ad26eb6f8e48be49b3eb3342a35, type: 3}
+  voices: {fileID: 4900000, guid: d7972a34024f7c044b7038a1904444a7, type: 3}
+  subtitles: {fileID: 4900000, guid: 02bd8a163343a3049ae9de589e5615ed, type: 3}
+  effects: {fileID: 4900000, guid: 9c3b75df7f5798f409b1e63b4e4800f0, type: 3}
+  scene: acilis
+  subtitlesFrom: 4.35
+  closing: {fileID: 0}
+  title: {fileID: 0}
+  playerStates: Player_Open_
+  companionStates: Companion_Open_
+  faceState: Face_OPC_Performance
+  clips:
+  - {fileID: 8300000, guid: 1ecaaee4da5231244a21b2cb7c5b9486, type: 3}
+  - {fileID: 8300000, guid: 7629fd852ad48184186073ea23796c46, type: 3}
+  - {fileID: 8300000, guid: 4bd04e0fe96cb784fb0c500e6375e735, type: 3}
+  - {fileID: 8300000, guid: 86775613653d4774cb7850e21d668d49, type: 3}
+  - {fileID: 8300000, guid: de72237ac8d140f49ba86c15dc66c207, type: 3}
+  - {fileID: 8300000, guid: 76cc954dc62f2f7459b653111488cbc3, type: 3}
+  - {fileID: 8300000, guid: dfe30bef3ad52184b9ee00915c193311, type: 3}
+  - {fileID: 8300000, guid: 8649dcc306628604095ede59768235a2, type: 3}
+  - {fileID: 8300000, guid: 568ec41bfb43f8c4a845b7473c43999b, type: 3}
+  - {fileID: 8300000, guid: 54cb8eb69ab3f83a1feaafd4115003f3, type: 3}
+  - {fileID: 8300000, guid: 984bd463d6db64863302e8e736950f42, type: 3}
+  - {fileID: 8300000, guid: c97bc4c5ec60a01718e6f0cabc981293, type: 3}
+  - {fileID: 8300000, guid: 3793db81ec8da5c4f8a2e665099c7e2c, type: 3}
+  - {fileID: 8300000, guid: 222d996cab06a574a99d2d0c00cba817, type: 3}
+  - {fileID: 8300000, guid: b163c8f13b582b944971116a91262417, type: 3}
+  - {fileID: 8300000, guid: 6096fe206a4d24e4eb0dd0e8bd775e31, type: 3}
+  - {fileID: 8300000, guid: 283cbf42e70395b4b93c8a6551d85027, type: 3}
+  - {fileID: 8300000, guid: 37fd92aafff2e484b946cc839bb9a98e, type: 3}
+  - {fileID: 8300000, guid: b848cc90cad7e0b4ab07d9b7459ced2a, type: 3}
+  - {fileID: 8300000, guid: f962bf5fa958611458e86d54fabd6595, type: 3}
+  - {fileID: 8300000, guid: 923396c46cfe0eb4fba30c2e28374a10, type: 3}
+  - {fileID: 8300000, guid: 0d4398c9861b80a46a9a62aa6b0ba0b1, type: 3}
+  look: {fileID: 11400000, guid: c7aba3f769b974542b75e60912513220, type: 2}

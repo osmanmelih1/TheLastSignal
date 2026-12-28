@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d749d0e6f15413498c3bc06ed19f882, type: 3}
+  m_Name: Reel_Final
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Cinematics.CinematicReel
+  seconds: 20
+  cameraTable: {fileID: 4900000, guid: db108e02cad4a2d479bfa43e7bb72c71, type: 3}
+  movement: {fileID: 4900000, guid: 9b5a71fcaaa681b41b5921a581c3f572, type: 3}
+  lights: {fileID: 4900000, guid: 8de0c97260d5cb345b444db1d2f6d714, type: 3}
+  focus: {fileID: 4900000, guid: 152ba654332b5414b9734f5b36ae5074, type: 3}
+  black: {fileID: 4900000, guid: 255331815d8936a43bcdede700eabfb1, type: 3}
+  voices: {fileID: 4900000, guid: 3157a7e28f05d0f4ab1f43adec592d5a, type: 3}
+  subtitles: {fileID: 4900000, guid: a3a175b786f691849bc8ee6b1f008a63, type: 3}
+  effects: {fileID: 4900000, guid: 9c3b75df7f5798f409b1e63b4e4800f0, type: 3}
+  scene: final
+  subtitlesFrom: 0
+  closing: {fileID: 4900000, guid: 5d926e178e79b3a4780b750021fe21d6, type: 3}
+  title: {fileID: 4900000, guid: 5e71ac4cc927a5e4ebe43d0aaf09d8ba, type: 3}
+  playerStates: Player_Final_
+  companionStates: Companion_Final_
+  faceState: Face_FNC_Performance
+  clips:
+  - {fileID: 8300000, guid: 6b3f3f2bfa1b71841a89d5d7bb63b314, type: 3}
+  - {fileID: 8300000, guid: afd709a16c19c924185985afd218c287, type: 3}
+  - {fileID: 8300000, guid: 1f7f4fe0faac6944ea85bdf94f1c95f9, type: 3}
+  - {fileID: 8300000, guid: b2adfe34d723e5043985c5a660ca99f9, type: 3}
+  - {fileID: 8300000, guid: b19c852ac162e2547a2969d6cbdf52f0, type: 3}
+  - {fileID: 8300000, guid: f5229306eb4531248909902b05638f5a, type: 3}
+  - {fileID: 8300000, guid: 0d4398c9861b80a46a9a62aa6b0ba0b1, type: 3}
+  - {fileID: 8300000, guid: 765374ff1de38214da15413418cf6a47, type: 3}
+  - {fileID: 8300000, guid: b163c8f13b582b944971116a91262417, type: 3}
+  - {fileID: 8300000, guid: b848cc90cad7e0b4ab07d9b7459ced2a, type: 3}
+  look: {fileID: 11400000, guid: c7aba3f769b974542b75e60912513220, type: 2}

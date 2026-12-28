@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09ff6ec347271e24590dac4ae2103c3b, type: 3}
+  m_Name: ListenerConfig
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Config.ListenerConfig
+  patrolSpeed: 1.55
+  investigateSpeed: 2.7
+  chaseSpeed: 5
+  arriveDistance: 0.6
+  patrolWaitTime: 1
+  repathInterval: 0.25
+  stuckTime: 2
+  viewDistance: 7
+  viewAngle: 70
+  eyeHeight: 1.5
+  sightMask:
+    serializedVersion: 2
+    m_Bits: 321
+  hearingMultiplier: 2
+  attackRange: 1.8
+  attackDamage: 25
+  attackWindup: 0.6
+  attackCooldown: 1.6
+  loseSightDelay: 2.5
+  investigateWaitTime: 3
+  searchDuration: 8
+  searchRadius: 4
+  listenDuration: 1.5
+  confirmRadius: 4
+  loudSoundRadius: 12

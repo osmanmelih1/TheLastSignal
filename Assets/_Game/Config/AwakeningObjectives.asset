@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 102b4675505976c48bd600a0f8d7c32e, type: 3}
+  m_Name: AwakeningObjectives
+  m_EditorClassIdentifier: Assembly-CSharp::TheLastSignal.Config.ObjectiveSequence
+  steps:
+  - Id: aw_corridor
+    Kind: 1
+    Description: Leave B1 service access. Search the alarm hall.
+    Duration: 0
+  - Id: fuse
+    Kind: 0
+    Description: Find a fuse for the generator
+    Duration: 0
+  - Id: aw_generator
+    Kind: 1
+    Description: Go south via the service passage. Restore generator power [Hold
+      E].
+    Duration: 0
+  - Id: aw_stairwell_door
+    Kind: 1
+    Description: Alarm! Return north to the east stairwell [Hold E].
+    Duration: 0
+  - Id: aw_roof
+    Kind: 1
+    Description: Climb the stairwell to the roof door
+    Duration: 0
