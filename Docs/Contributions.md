@@ -26,4 +26,4 @@ The team directed the game's design, development, integration and testing. AI to
 
 ## Review status
 
-Hayrunisa confirmed the recorded asset tool inventory. Final individual contribution confirmations and code review remain to be documented. Each should be able to explain and demonstrate the implementation. Osman reported instructor permission for joint submission and AI-assisted coding. Written confirmation was not verified.
+Final individual contribution confirmations and code review remain to be documented. Each should be able to explain and demonstrate the implementation. Osman reported instructor permission for joint submission and AI-assisted coding. Written confirmation was not verified.
