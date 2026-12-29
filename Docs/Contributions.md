@@ -20,20 +20,10 @@ The delivery branch assembles a reviewed snapshot of work by both students. Its 
 
 These references identify recorded commits. Several features also involved AI implementation and content supplied outside Git. The release build came from the working tree based on `ad3ac76` with further changes. Its source manifest identifies the exact files. No individual development commit represents that entire tree.
 
-## AI disclosure
+## Development and AI Tool Usage
 
-AI tools directly wrote a substantial portion of the gameplay code and automated tests. The students chose scope, reviewed results and directed revisions.
-
-| Tool or workflow | Recorded involvement |
-| --- | --- |
-| Claude Code | Shared NPC logic, Runner and Listener behaviour, Morgan follow logic, audio generation and playback, foot contacts, ammunition balance, scene integration, rescue, opening and ending integration, menus, camera fixes, industrial and facade models, automation, builds and reports |
-| Codex | Player movement, camera, combat, subtitle infrastructure, architectural assets, FBX privacy tooling, documentation and local delivery preparation |
-| ChatGPT | Project records assign planning, rubric mapping, prompting and evidence review. A detailed session record remains unconfirmed. |
-| Antigravity | Reserved for research and alternatives. Specific completed contributions remain unconfirmed. |
-| Asset production | Hayrunisa used AI assistance for environments, characters, animation, cinematics and sound packages. Claude assisted music production. Qwen3-TTS generated voices from text descriptions. Kokoro helped measure lip timing. The complete tool inventory awaits her review. |
-
-The game uses local state machines and perception rules. No live generative service drives gameplay. See the [credits](../CREDITS.md) for adapted recordings, movement data and models.
+The team directed the game's design, development, integration and testing. AI tools generated code for core gameplay, NPC systems and automated tests, and assisted with asset production and documentation.
 
 ## Review status
 
-Both students still need to confirm their individual descriptions and final code review. Each should be able to explain and demonstrate the implementation. Osman reported instructor permission for joint submission and AI-assisted coding. Written confirmation was not verified.
+Final individual contribution confirmations and code review remain to be documented. Each should be able to explain and demonstrate the implementation. Osman reported instructor permission for joint submission and AI-assisted coding. Written confirmation was not verified.
