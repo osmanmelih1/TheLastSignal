@@ -8,7 +8,7 @@
 
 ## Reading the Git history
 
-The delivery branch assembles a reviewed snapshot of work by both students. Its commits describe packaging boundaries. The original development branches retain the chronology. Older Git metadata and assets include personal data, so the delivery branch starts separately.
+The delivery branch assembles a reviewed snapshot of work by both students. Its commits describe packaging boundaries. The original development branches retain the chronology. The delivery branch has its own root. The release tag identifies the packaged game source. Later documentation changes do not move that tag.
 
 | Original development reference | Recorded work |
 | --- | --- |

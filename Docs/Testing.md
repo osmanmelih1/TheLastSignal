@@ -25,6 +25,8 @@ The full scenario passed 377/377 on both builds, including victory, restart and 
 
 The earlier intermittent failures in companion-world, npc and passages passed this time. Further runs may vary.
 
+The `morgan` scenario passed 31/31 checks in each build. Each run logged one warning about an agent being too far from the NavMesh during creation. The warning alone does not identify the affected agent. The full route logged no errors or warnings in either build.
+
 ### Human feedback and performance
 
 Osman reported playing the final RC without a serious problem. Hayrunisa also played the final version on her own computer. This is general feedback. No per-item verdicts were supplied for the 17 manual checks. Listening quality, the second machine's specifications and its performance are unconfirmed.
@@ -35,7 +37,7 @@ The earlier standalone launch check used a separate copy and an extracted ZIP wi
 
 - Restart uses the chapter entry state. Closing the game loses progress.
 - The pistol has no separate visible magazine model.
-- Morgan can leave the frame in Awakening, touch a narrow doorway or briefly obstruct the camera near the rooftop radio hut. His clearance under the low shutter needs visual confirmation.
+- Morgan can leave the frame in Awakening, touch a narrow doorway or briefly obstruct the camera near the rooftop radio hut. Her clearance under the low shutter needs visual confirmation.
 - Simultaneous attacks can crowd the audio mix. Dirt footsteps have no tagged surface in the current levels. Crouch and fastest sprint use concrete steps.
 - Starting the rooftop with little ammunition can make survival difficult. One of ten simulated low-supply attempts was lost.
 

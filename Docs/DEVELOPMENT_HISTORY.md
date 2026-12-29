@@ -8,7 +8,7 @@ The team developed a gameplay sandbox alongside four greybox levels. Connecting 
 
 **The 11 commits on `delivery/final` through `v1.0.0` record how the team packaged the project for academic review.** This separate history groups settings, code, assets, scenes and documentation by subsystem. The release build came from a working tree based on `ad3ac76` with further changes. That commit alone cannot reproduce it.
 
-The following boundaries reflect the private repository's branch tips on 28 December 2026. Short hashes identify commits in the original repositories. Report titles identify private project records.
+The branch tips below describe the repository on 28 December 2026, before the change in visibility. Short hashes refer to the original repositories. Report titles refer to the team's internal records.
 
 | Record | What it preserves |
 | --- | --- |
@@ -36,7 +36,7 @@ Dates refer to commits and reports from December 2026. Activities often overlapp
 | 25 Dec | Hospital and character integration | Rebuilt hospital navigation and lighting circuits. Separate passes brought in Runner, Awakening, Listener, Morgan, the helicopter and the rooftop environment. | Local `ad3ac76` and 25 Dec integration records below |
 | 26 Dec | Story and playtest revisions | Connected the opening, boarding, ending and bilingual subtitles. Playtest follow-up addressed stamina, loot visibility and puzzle feedback. | `CINEMATIC_AND_RESCUE_REPORT`, `TLS-FINAL-HUMAN-PLAYTEST-POLISH-01` |
 | 27 Dec | Final candidate | Updated run and crouch clips, integrated footsteps, enemy sounds and music, reduced ammunition from 148 to 124 rounds and ran regression tests. | `FINAL-PRODUCTION-04` package and regression reports, [test record](Testing.md) |
-| 28 Dec | Academic release | Published the reviewed source snapshot and the existing Windows x64 candidate as `v1.0.0`. | [Release record](https://github.com/osmanmelih1/TheLastSignal/releases/tag/v1.0.0), [archive checksum](ReleaseNotes.md) |
+| 28 Dec | Academic release | Published the reviewed source snapshot and the existing Windows x64 candidate as `v1.0.0`. The team later returned the release to draft for attribution review. | [Source tag](https://github.com/osmanmelih1/TheLastSignal/tree/v1.0.0), [archive checksum](ReleaseNotes.md) |
 
 ## How the systems evolved
 
@@ -59,7 +59,7 @@ With [additive chapter loading](Design.md#chapter-and-session-lifetime), crossin
 
 The team validated the player and Runner Humanoid avatars and checked 80 bones on each rig before replacing their capsule placeholders. The 24 December demo used temporary motion while the Listener still had a capsule. Player v2.0 supplied a controller and 121 clips. Separate integration passes on 25 December introduced Runner v2.0 and Listener v2.2.
 
-The companion first traversed chapters as a capsule. Morgan's model and facial animation then joined the follow, wait, crouch and catch-up logic. The 25 December Morgan and helicopter report records ladder boarding while cabin animation was still pending. The next day's cinematic report covers the 25-second opening, Morgan boarding before Tony, the seated characters and a 20-second ending. Both sequences support skipping and English or Turkish subtitles.
+The companion first traversed chapters as a capsule. Morgan's model and facial animation then joined the follow, wait, crouch and catch-up logic. The 25 December Morgan and helicopter report records ladder boarding before the team completed the cabin animation. The next day's cinematic report covers the 25-second opening, Morgan boarding before Tony, the seated characters and a 20-second ending. Both sequences support skipping and English or Turkish subtitles.
 
 ### Revisions after instructor feedback
 
@@ -80,8 +80,8 @@ The team used mesh levels of detail and profiled the cost of additional environm
 
 Hayrunisa Öztürk built the initial layouts and navigation meshes and delivered environment, prop, character, animation, cinematic and audio packages. Osman Melih Karadağ set up the project, defined gameplay priorities, directed integration and reviewed revisions through play. AI tools wrote substantial portions of the gameplay code and automated tests and assisted with asset production, integration and documentation. Commit authorship alone cannot establish individual implementation shares. See [contributions and AI disclosure](Contributions.md) and [credits for adapted works](../CREDITS.md).
 
-The private records for 25 December include the hospital and Runner handoff, overnight integration 02, Morgan and helicopter checkpoint, and D10 integration report. The final package, performance and regression reports belong to `TLS-FINAL-INTEGRATION-AND-SUBMISSION-01`. A package inventory alone cannot establish runtime use.
+The internal production records for 25 December include the hospital and Runner handoff, overnight integration 02, Morgan and helicopter checkpoint, and D10 integration report. The final package, performance and regression reports belong to `TLS-FINAL-INTEGRATION-AND-SUBMISSION-01`. A package inventory alone cannot establish runtime use.
 
 ## Release milestone
 
-GitHub published `v1.0.0` on 28 December 2026 at `89ad8fbd0faad002e6436647b2e829485f969426`. The Windows archive contains the existing `FINAL-PRODUCTION-04-RC` build. The proposal wording in the original submission documents predates publication. Academic acceptance and grading are outside this record.
+GitHub published `v1.0.0` on 28 December 2026 at `89ad8fbd0faad002e6436647b2e829485f969426`. The Windows archive contains the existing `FINAL-PRODUCTION-04-RC` build. The team removed the video from GitHub Releases. The team submitted the English-subtitled gameplay video to the **CSE 4213 SharePoint** area as `The_Last_Signal_220316013-220316017.mp4`. The instructor approved its 5:58 duration. Google Drive serves as the backup. Academic acceptance and grading are outside this record.

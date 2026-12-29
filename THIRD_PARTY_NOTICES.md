@@ -1,6 +1,6 @@
 # Third-party notices
 
-The same text lies next to the game as `THIRD_PARTY_NOTICES.txt`.
+The text block below matches `THIRD_PARTY_NOTICES.txt` in the Windows archive. For the source inventory and the Unity-dependent sample animations, see [Credits](CREDITS.md), the [Timeline notice](Docs/TIMELINE_LICENSE.md), the [Cinemachine notice](Docs/CINEMACHINE_LICENSE.md) and the [Unity package notices and license texts](Docs/UnityNotices.md).
 
 ```text
 THE LAST SIGNAL - third-party notices for the character models

@@ -1,6 +1,6 @@
 # Credits and source permissions
 
-The project owners restrict the team's material to private collaboration, course submission, the private project repository and course videos. Osman reported both owners' approval on 27 December 2026. No separate signed statement from Hayrunisa was recorded. No general public or commercial license is granted for the project. Third-party works retain their own terms.
+Public access does not grant a general open-source license to the team's work. Third-party materials remain subject to their respective licenses. The original permissions covered private collaboration, a private repository, course submission and course videos. The team subsequently agreed to make this repository public. The original course permissions did not grant a general redistribution license. Contact the contributors for permissions beyond those already granted.
 
 Read the [notices](THIRD_PARTY_NOTICES.md) for the full MIT texts, modifications and source links. Retain them when sharing the project. The numbering follows the team's evidence register. Entries 01–35 cover the recorded production sources. Some assets, such as Old Filing Cabinet, remain in the source tree only.
 
@@ -13,7 +13,11 @@ Read the [notices](THIRD_PARTY_NOTICES.md) for the full MIT texts, modifications
 - **25–26** · Team contributions include AI-assisted production. See [contributions](Docs/Contributions.md).
 - **36** · The source-only demo set in `Assets/_Game/Art/Characters/_DemoAnimations` includes retargeted or edited motion from Timeline's Gameplay Sequence Demo (Nav-Accelerations and Stance) and Cinemachine's Shared Assets (Cameron jump). Keep it within the Unity-dependent project and retain the [Timeline](Docs/TIMELINE_LICENSE.md) and [Cinemachine](Docs/CINEMACHINE_LICENSE.md) notices. No separate asset library is offered.
 
+See [Unity package notices](Docs/UnityNotices.md) for the full companion and Cinemachine code licenses and the Clipper notice.
+
 The project references its Unity packages through the manifest and lock file. Package caches and standalone asset packs are excluded. The original evidence files and production records are retained privately by the team.
+
+For L25 and L26, “Owner permission” refers to the recorded course use only. It does not establish permission for broader publication.
 
 ## Works and authors
 
@@ -54,4 +58,9 @@ The project references its Unity packages through the manifest and lock file. Pa
 | L33 | 80 CC0 creature SFX | rubberduck | CC0 1.0 | https://opengameart.org/content/80-cc0-creature-sfx |
 | L34 | 80 CC0 creture SFX #2 | rubberduck | CC0 1.0 | https://opengameart.org/content/80-cc0-creture-sfx-2 |
 | L35 | Undead Moans | AntumDeluge | CC0 1.0 | https://opengameart.org/content/undead-moans |
-| L36 | Temporary demo animations (Timeline and Cinemachine samples) | Unity Technologies | Unity Companion License | http://www.unity3d.com/legal/licenses/Unity_Companion_License |
+| L36 | Temporary demo animations (Timeline and Cinemachine samples) | Unity Technologies | Unity Companion License | https://unity.com/legal/licenses/unity-companion-license |
+
+## Unity attribution
+
+THE LAST SIGNAL was made with Unity®. Unity is a trademark or registered trademark of Unity Technologies<br>
+Copyright © 2005-2026 Unity Technologies. All rights reserved.
